@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: maturf-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-maturfpark}
+      POSTGRES_USER: ${DB_USERNAME:-maturfpark}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-maturfpark}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-maturfpark}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    container_name: maturf-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-maturfpark}
+      DB_USERNAME: ${DB_USERNAME:-maturfpark}
+      DB_PASSWORD: ${DB_PASSWORD:-maturfpark}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8081}
+      JWT_SECRET: ${JWT_SECRET:-c2F0aGlzaC1zcG9ydHMtYXJlbmEtbWEtdHVyZi1wYXJrLWp3dC1zZWNyZXQtMjU2LWJpdC1rZXk=}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+    container_name: maturf-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8081:80"
+
+volumes:
+  db_data:

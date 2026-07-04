@@ -1,0 +1,7 @@
+**/node_modules
+**/dist
+**/target
+**/.metadata
+**/.git
+**/*.log
+frontend/node

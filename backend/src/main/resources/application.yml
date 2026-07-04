@@ -1,0 +1,62 @@
+spring:
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  application:
+    name: maturfpark-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/maturfpark}
+    username: ${DB_USERNAME:maturfpark}
+    password: ${DB_PASSWORD:maturfpark}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Kolkata
+        format_sql: false
+    show-sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+
+app:
+  timezone: Asia/Kolkata
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  security:
+    jwt:
+      # Base64-encoded 256-bit secret. Override in every environment.
+      secret: ${JWT_SECRET:c2F0aGlzaC1zcG9ydHMtYXJlbmEtbWEtdHVyZi1wYXJrLWp3dC1zZWNyZXQtMjU2LWJpdC1rZXk=}
+      expiration-seconds: ${JWT_EXPIRATION_SECONDS:28800}
+      issuer: maturfpark
+  # OTP policy for WhatsApp mobile verification & password reset.
+  otp:
+    length: ${OTP_LENGTH:6}
+    ttl-seconds: ${OTP_TTL_SECONDS:300}
+    max-attempts: ${OTP_MAX_ATTEMPTS:3}
+    resend-cooldown-seconds: ${OTP_RESEND_COOLDOWN_SECONDS:60}
+  # Meta WhatsApp Cloud API. Disabled by default: the OTP is logged instead of
+  # dispatched so the flow is fully testable without live credentials.
+  whatsapp:
+    enabled: ${WHATSAPP_ENABLED:false}
+    api-base-url: ${WHATSAPP_API_BASE_URL:https://graph.facebook.com}
+    api-version: ${WHATSAPP_API_VERSION:v21.0}
+    phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+    access-token: ${WHATSAPP_ACCESS_TOKEN:}
+    template-name: ${WHATSAPP_TEMPLATE_NAME:otp_verification}
+    template-language: ${WHATSAPP_TEMPLATE_LANGUAGE:en_US}
+    default-country-code: ${WHATSAPP_DEFAULT_COUNTRY_CODE:91}
+
+logging:
+  level:
+    in.maturfpark: INFO
+    org.flywaydb: INFO

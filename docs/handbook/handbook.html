@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MA Turf Park — Developer Handbook</title>
+<script src="./mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "loose", flowchart: { useMaxWidth: true }, er: { useMaxWidth: true }, sequence: { useMaxWidth: true } });
+</script>
+<style>
+  :root{
+    --brand:#10b981; --brand-dark:#065f46; --ink:#12181f; --muted:#5b6672;
+    --line:#d9e0e7; --bg-soft:#f4f7f9; --code-bg:#0f172a; --code-ink:#e2e8f0; --warn:#b45309; --danger:#b91c1c;
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body{ font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); font-size:12px; line-height:1.55; margin:0; }
+  h1,h2,h3,h4{ color:var(--brand-dark); line-height:1.25; }
+  h1{ font-size:26px; border-bottom:3px solid var(--brand); padding-bottom:8px; margin-top:0; }
+  h2{ font-size:19px; margin-top:26px; border-left:5px solid var(--brand); padding-left:10px; }
+  h3{ font-size:15px; margin-top:20px; color:#0b5; }
+  h4{ font-size:13px; margin-top:16px; color:var(--brand-dark); }
+  p{ margin:8px 0; }
+  code{ font-family:"Cascadia Code",Consolas,"Courier New",monospace; background:var(--bg-soft); padding:1px 5px; border-radius:4px; font-size:11px; color:#0a4; }
+  pre{ background:var(--code-bg); color:var(--code-ink); padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:10.5px; line-height:1.5; }
+  pre code{ background:transparent; color:inherit; padding:0; font-size:10.5px; }
+  table{ border-collapse:collapse; width:100%; margin:12px 0; font-size:10.5px; }
+  th,td{ border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th{ background:var(--brand); color:#fff; }
+  tr:nth-child(even) td{ background:var(--bg-soft); }
+  .tag{ display:inline-block; padding:1px 7px; border-radius:10px; font-size:10px; font-weight:700; color:#fff; }
+  .get{ background:#2563eb; } .post{ background:#16a34a; } .put{ background:#d97706; } .patch{ background:#7c3aed; } .delete{ background:#dc2626; }
+  .note{ background:#ecfdf5; border-left:4px solid var(--brand); padding:8px 12px; margin:12px 0; border-radius:4px; }
+  .warn{ background:#fffbeb; border-left:4px solid var(--warn); padding:8px 12px; margin:12px 0; border-radius:4px; }
+  .danger{ background:#fef2f2; border-left:4px solid var(--danger); padding:8px 12px; margin:12px 0; border-radius:4px; }
+  .mermaid{ background:#fff; text-align:center; margin:14px 0; }
+  a{ color:#0b7; text-decoration:none; }
+  .section{ page-break-before:always; }
+  .cover{ height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;
+          background:linear-gradient(135deg,#065f46,#10b981); color:#fff; page-break-after:always; }
+  .cover h1{ font-size:46px; color:#fff; border:0; margin:0; letter-spacing:1px; }
+  .cover .sub{ font-size:20px; opacity:.95; margin-top:8px; }
+  .cover .meta{ margin-top:40px; font-size:13px; opacity:.9; }
+  .cover .badge{ margin-top:26px; border:2px solid rgba(255,255,255,.6); border-radius:40px; padding:8px 22px; font-size:13px; }
+  .toc ol{ line-height:2; }
+  .toc a{ color:var(--ink); }
+  .kv{ width:100%; } .kv td:first-child{ width:170px; font-weight:600; color:var(--muted); }
+  .small{ font-size:10px; color:var(--muted); }
+  ul.tight{ margin:6px 0; } ul.tight li{ margin:3px 0; }
+  .pill{ background:#e2e8f0; color:#334155; border-radius:4px; padding:1px 6px; font-size:10px; font-family:monospace; }
+  @page{ size:A4; margin:16mm 14mm; }
+</style>
+</head>
+<body>
+
+<!-- ===================== COVER ===================== -->
+<div class="cover">
+  <div style="font-size:64px">&#9917;</div>
+  <h1>MA TURF PARK</h1>
+  <div class="sub">Complete Developer Handbook &amp; Technical Documentation</div>
+  <div class="badge">React + Vite &nbsp;•&nbsp; Spring Boot 3 &nbsp;•&nbsp; Java 17 &nbsp;•&nbsp; PostgreSQL</div>
+  <div class="meta">
+    Turf Booking Platform — Public Website + Admin Console + REST API<br>
+    Version 1.0.0 &nbsp;|&nbsp; Package <code style="color:#eafff5;background:rgba(0,0,0,.2)">in.maturfpark</code><br>
+    Generated for developers onboarding to the project
+  </div>
+</div>
+
+<!-- ===================== TOC ===================== -->
+<div class="section toc">
+  <h1>Table of Contents</h1>
+  <ol>
+    <li><a href="#s1">Project Overview</a></li>
+    <li><a href="#s2">High-Level Architecture</a></li>
+    <li><a href="#s3">Project Folder Structure</a></li>
+    <li><a href="#s4">Class Documentation</a></li>
+    <li><a href="#s5">Spring Annotations Guide</a></li>
+    <li><a href="#s6">Database Design</a></li>
+    <li><a href="#s7">API Documentation</a></li>
+    <li><a href="#s8">Business Flow Documentation</a></li>
+    <li><a href="#s9">Deployment Guide</a></li>
+    <li><a href="#s10">Troubleshooting Guide</a></li>
+    <li><a href="#s11">Future Roadmap</a></li>
+    <li><a href="#s12">Appendix — Developer Notes &amp; Glossary</a></li>
+  </ol>
+  <div class="note"><b>How to read this handbook:</b> Sections 1–3 give you the big picture. Sections 4–7 are the reference you will use daily. Sections 8–11 explain behaviour, running the project, fixing problems, and what is planned next. No prior knowledge of the project is assumed.</div>
+</div>
+
+<!-- ===================== 1. OVERVIEW ===================== -->
+<div class="section" id="s1">
+<h1>1. Project Overview</h1>
+
+<h2>1.1 Business Purpose</h2>
+<p><b>MA Turf Park</b> is an online booking platform for a sports arena that rents out artificial-turf grounds (football and cricket "box" turfs) by the hour. It replaces manual phone/WhatsApp bookings with a self-service website and gives the arena owner an admin console to manage everything.</p>
+<p>The core problem it solves is <b>preventing double-booking of time slots</b> while giving customers a fast way to reserve a turf and giving staff a single dashboard for operations and revenue.</p>
+<table class="kv">
+  <tr><td>Who uses it</td><td>Customers (book turfs), Arena admins/operators (manage bookings, blocks, content, view revenue)</td></tr>
+  <tr><td>Operating hours</td><td>6:00 AM – 10:00 PM (16 hourly slots, index 0–15)</td></tr>
+  <tr><td>Booking rules</td><td>1–4 hours per booking, up to 7 days in advance</td></tr>
+  <tr><td>Pricing</td><td>Weekday &#8377;800/hr, Weekend &#8377;1000/hr (configurable via pricing rules)</td></tr>
+  <tr><td>Timezone / Currency</td><td>Asia/Kolkata (IST) / INR</td></tr>
+</table>
+
+<h2>1.2 Features Implemented</h2>
+<table>
+  <tr><th>Area</th><th>Feature</th></tr>
+  <tr><td rowspan="5">Public (customer)</td><td>Browse active turfs with details, images, pricing and facilities</td></tr>
+  <tr><td>Check real-time slot availability for a chosen date</td></tr>
+  <tr><td>Create a booking (name, mobile, date, start slot, hours)</td></tr>
+  <tr><td>Look up a booking by its booking code (e.g. <code>BK-1042</code>)</td></tr>
+  <tr><td>Submit a contact/enquiry form; WhatsApp deep-link generated for bookings</td></tr>
+  <tr><td rowspan="6">Admin (staff)</td><td>JWT login (roles: SUPER_ADMIN, OPERATOR)</td></tr>
+  <tr><td>Dashboard: today's stats + weekly revenue (by day &amp; by turf)</td></tr>
+  <tr><td>Search / filter / paginate bookings; view booking + status history</td></tr>
+  <tr><td>Approve / reject / change booking status (releases slots on cancel)</td></tr>
+  <tr><td>Manually block slots (maintenance/events) and release them</td></tr>
+  <tr><td>View turfs, contact enquiries and notification logs</td></tr>
+  <tr><td>Platform</td><td>Flyway DB migrations, global error handling (RFC-7807), CORS, audit logging, single-JAR deployment (SPA bundled in backend)</td></tr>
+</table>
+
+<h2>1.3 Technology Stack</h2>
+<table>
+  <tr><th>Layer</th><th>Technology</th><th>Why</th></tr>
+  <tr><td>Frontend</td><td>React 18, Vite 5, React Router 6, Tailwind CSS, lucide-react icons</td><td>Fast SPA dev experience, component reuse, utility CSS</td></tr>
+  <tr><td>Backend</td><td>Java 17, Spring Boot 3.3, Spring MVC, Spring Data JPA, Spring Security</td><td>Mature, batteries-included REST + persistence + auth</td></tr>
+  <tr><td>Auth</td><td>JWT (jjwt 0.12)</td><td>Stateless token auth for the admin API</td></tr>
+  <tr><td>Database</td><td>PostgreSQL, Flyway migrations</td><td>ACID guarantees, versioned schema, partial unique index for slot integrity</td></tr>
+  <tr><td>Build</td><td>Maven (backend, + frontend-maven-plugin), npm (frontend)</td><td>One command builds SPA and bundles it into the JAR</td></tr>
+  <tr><td>Runtime helpers</td><td>Lombok, HikariCP, springdoc (optional)</td><td>Less boilerplate, connection pooling</td></tr>
+  <tr><td>Infra</td><td>Docker, Docker Compose, Nginx</td><td>Reproducible containers for db / backend / frontend</td></tr>
+</table>
+
+<h2>1.4 System Architecture Diagram</h2>
+<pre class="mermaid">
+flowchart TB
+  subgraph Client["Browser (React SPA)"]
+    UI["Public site + Admin console"]
+  end
+  subgraph Server["Spring Boot 3 (Java 17)"]
+    CTRL["Controllers (REST)"]
+    SVC["Services (business logic)"]
+    SEC["Security (JWT filter)"]
+    REPO["Repositories (Spring Data JPA)"]
+    CTRL --> SVC --> REPO
+    SEC -. authenticates .-> CTRL
+  end
+  DB[("PostgreSQL")]
+  WA["WhatsApp deep-link (client opens wa.me)"]
+  UI -- "HTTPS JSON /api/v1/**" --> CTRL
+  REPO -- JDBC --> DB
+  SVC -. builds URL .-> WA
+</pre>
+</div>
+
+<!-- ===================== 2. ARCHITECTURE ===================== -->
+<div class="section" id="s2">
+<h1>2. High-Level Architecture</h1>
+<p>MA Turf Park is a <b>layered monolith</b> with a clear separation of concerns. A request always flows in one direction: <code>Controller &#8594; Service &#8594; Repository &#8594; Database</code>, and the response flows back the same path. Business logic lives <i>only</i> in services; controllers are thin.</p>
+
+<h2>2.1 Frontend (React + Vite)</h2>
+<ul class="tight">
+  <li><b>React 18 SPA</b> built by <b>Vite</b>. Routing via React Router; state via React Context (Booking, Theme, Toast).</li>
+  <li>Talks to the backend through a small <code>services/</code> layer that wraps <code>fetch</code> in <code>src/lib/api.js</code>.</li>
+  <li>The API base URL comes from the env var <code>VITE_API_BASE_URL</code> (e.g. <code>http://localhost:8080/api/v1</code>).</li>
+  <li>Built output (<code>dist/</code>) is static HTML/CSS/JS. In production it is bundled inside the Spring Boot JAR and served same-origin.</li>
+</ul>
+
+<h2>2.2 Backend (Spring Boot 3 + Java 17)</h2>
+<ul class="tight">
+  <li><b>Controllers</b> (<code>controller.publicapi</code>, <code>controller.admin</code>) expose REST endpoints under <code>/api/v1</code>.</li>
+  <li><b>Services</b> hold all rules: availability, pricing, booking lifecycle, dashboard aggregation, notifications, auth.</li>
+  <li><b>Repositories</b> (Spring Data JPA) do all DB access; <b>entities</b> map to tables; <b>DTOs</b> shape request/response JSON; <b>mappers</b> convert entity &#8596; DTO.</li>
+  <li><b>Security</b> is stateless JWT: a filter validates the <code>Authorization: Bearer</code> token and populates the security context.</li>
+  <li><b>Exceptions</b> are turned into RFC-7807 <code>ProblemDetail</code> JSON by a global handler.</li>
+</ul>
+
+<h2>2.3 Database</h2>
+<ul class="tight">
+  <li><b>PostgreSQL</b>. Schema is created &amp; versioned by <b>Flyway</b> (migrations <code>V1</code>–<code>V14</code>).</li>
+  <li>The keystone is <code>slot_reservations</code> with a <b>partial unique index</b> on <code>(turf_id, slot_date, slot_index) WHERE status='ACTIVE'</code> — the database itself guarantees no two active reservations occupy the same slot.</li>
+  <li>Hibernate runs with <code>ddl-auto: validate</code> — it never changes the schema; Flyway is the single source of truth.</li>
+</ul>
+
+<h2>2.4 API Communication Flow</h2>
+<pre class="mermaid">
+sequenceDiagram
+  participant B as Browser (React)
+  participant C as Controller
+  participant S as Service
+  participant R as Repository
+  participant D as PostgreSQL
+  B->>C: HTTP JSON request (/api/v1/...)
+  C->>C: @Valid validates DTO
+  C->>S: call service method
+  S->>R: query / persist entities
+  R->>D: SQL (JDBC)
+  D-->>R: rows
+  R-->>S: entities
+  S-->>C: response DTO
+  C-->>B: JSON (200/201/4xx/5xx)
+</pre>
+
+<h2>2.5 Deployment Architecture</h2>
+<p>Two supported shapes:</p>
+<h4>A) Single JAR (bundled SPA)</h4>
+<p><code>mvn clean package</code> builds the React app and copies <code>frontend/dist</code> into the Spring Boot static resources. One JAR serves both the API and the website same-origin (no CORS needed).</p>
+<h4>B) Split containers (Docker Compose)</h4>
+<pre class="mermaid">
+flowchart LR
+  U["User browser"] -->|":8081"| N["Nginx (frontend container)"]
+  N -->|"/api proxy"| A["Spring Boot (backend container :8080)"]
+  A -->|":5432"| P[("PostgreSQL container")]
+  N -->|"static SPA"| U
+</pre>
+
+<h2>2.6 Docker Setup</h2>
+<table>
+  <tr><th>File</th><th>Purpose</th></tr>
+  <tr><td><code>docker/Dockerfile.backend</code></td><td>Multi-stage: Maven build &#8594; slim JRE image running <code>app.jar</code> (profile <code>prod</code>)</td></tr>
+  <tr><td><code>docker/Dockerfile.frontend</code></td><td>Multi-stage: Node build &#8594; Nginx serving <code>dist/</code></td></tr>
+  <tr><td><code>docker/nginx.conf</code></td><td>SPA fallback + proxies <code>/api/</code> to the backend service</td></tr>
+  <tr><td><code>docker/docker-compose.yml</code></td><td>Orchestrates <code>db</code>, <code>backend</code>, <code>frontend</code> with healthchecks</td></tr>
+</table>
+</div>
+
+<!-- ===================== 3. FOLDER STRUCTURE ===================== -->
+<div class="section" id="s3">
+<h1>3. Project Folder Structure</h1>
+
+<h2>3.1 Repository Root</h2>
+<pre><code>ma-turf-park/
+├── frontend/     React + Vite single-page app (customer + admin UI)
+├── backend/      Spring Boot 3 REST API (Java 17, package in.maturfpark)
+├── docs/         Documentation (architecture notes, this handbook)
+├── docker/       Dockerfiles, nginx.conf, docker-compose.yml
+├── README.md     Quick-start &amp; overview
+└── .gitignore    Files git must ignore (node_modules, target, .env, ...)</code></pre>
+<table>
+  <tr><th>Item</th><th>Purpose</th></tr>
+  <tr><td><code>frontend/</code></td><td>Everything the browser runs. Independent npm project.</td></tr>
+  <tr><td><code>backend/</code></td><td>Everything the server runs. Independent Maven project; also builds &amp; bundles the frontend.</td></tr>
+  <tr><td><code>docs/</code></td><td>Human documentation. Not shipped to users.</td></tr>
+  <tr><td><code>docker/</code></td><td>Container recipes for reproducible deployment.</td></tr>
+  <tr><td><code>README.md</code></td><td>First file a new developer reads.</td></tr>
+  <tr><td><code>.gitignore</code></td><td>Keeps build output &amp; secrets out of version control.</td></tr>
+</table>
+
+<h2>3.2 Frontend (<code>frontend/src</code>)</h2>
+<table>
+  <tr><th>Folder</th><th>Purpose</th><th>Examples in project</th></tr>
+  <tr><td><code>components/</code></td><td>Reusable UI pieces used across pages</td><td>Navbar, Footer, HeroSlider, TurfCard, ThemeToggle</td></tr>
+  <tr><td><code>pages/</code></td><td>One component per route/screen</td><td>Home, TurfDetail, Booking, Gallery, Contact, Admin, NotFound</td></tr>
+  <tr><td><code>services/</code></td><td>Functions that call backend APIs</td><td>bookingService, adminService, contactService</td></tr>
+  <tr><td><code>context/</code></td><td>Global React state (providers)</td><td>BookingContext, ThemeContext, ToastContext</td></tr>
+  <tr><td><code>hooks/</code></td><td>Custom reusable React hooks</td><td>(ready for use)</td></tr>
+  <tr><td><code>utils/</code></td><td>Pure helper functions</td><td>(ready for use); see also <code>lib/</code></td></tr>
+  <tr><td><code>constants/</code></td><td>App-wide constant values</td><td>(ready for use)</td></tr>
+  <tr><td><code>assets/</code></td><td>Images/fonts imported by components</td><td>(public images live in <code>frontend/public/images</code>)</td></tr>
+</table>
+<div class="note"><b>Note:</b> the project also uses <code>src/lib/</code> (<code>api.js</code>, <code>whatsapp.js</code>) for shared client helpers and <code>src/data/</code> for static demo data (turfs, facilities). <code>hooks/</code>, <code>utils/</code>, <code>constants/</code>, <code>assets/</code> are created and ready for growth.</div>
+
+<h2>3.3 Backend (<code>backend/src/main/java/in/maturfpark</code>)</h2>
+<table>
+  <tr><th>Package</th><th>Purpose</th></tr>
+  <tr><td><code>config</code></td><td>Spring configuration &amp; startup beans: <code>SecurityConfig</code>, <code>JwtProperties</code>, <code>AdminSeeder</code>, <code>RequestLoggingConfig</code></td></tr>
+  <tr><td><code>controller</code></td><td>Web entry points; also <code>SpaForwardingController</code> for the bundled SPA</td></tr>
+  <tr><td><code>controller.admin</code></td><td>Secured admin endpoints (<code>/api/v1/admin/**</code>)</td></tr>
+  <tr><td><code>controller.publicapi</code></td><td>Public endpoints (turfs, bookings, config, contact)</td></tr>
+  <tr><td><code>domain.entity</code></td><td>JPA entities = database tables as Java objects (13 entities)</td></tr>
+  <tr><td><code>domain.repository</code></td><td>Spring Data JPA interfaces = database queries</td></tr>
+  <tr><td><code>domain.enums</code></td><td>Fixed value sets (statuses, roles, sources)</td></tr>
+  <tr><td><code>dto.request</code></td><td>Incoming JSON shapes + validation rules</td></tr>
+  <tr><td><code>dto.response</code></td><td>Outgoing JSON shapes</td></tr>
+  <tr><td><code>dto.mapper</code></td><td>Convert entity &#8596; DTO (<code>BookingMapper</code>, <code>TurfMapper</code>)</td></tr>
+  <tr><td><code>service</code></td><td>All business logic (14 services)</td></tr>
+  <tr><td><code>exception</code></td><td><code>ApiException</code>, <code>ErrorCode</code>, <code>GlobalExceptionHandler</code></td></tr>
+  <tr><td><code>security</code></td><td>JWT provider, auth filter, principal, helpers</td></tr>
+  <tr><td><code>util</code></td><td>Stateless helpers: booking codes, date/slot maths</td></tr>
+</table>
+
+<h4>Backend resources (<code>backend/src/main/resources</code>)</h4>
+<table>
+  <tr><td><code>application.yml</code></td><td>Base config; <code>spring.profiles.active</code> defaults to <code>dev</code></td></tr>
+  <tr><td><code>application-dev.yml</code></td><td>Local dev overrides (verbose SQL, request logging)</td></tr>
+  <tr><td><code>application-prod.yml</code></td><td>Production overrides (secrets from env, minimal logging)</td></tr>
+  <tr><td><code>db/migration/V1..V14</code></td><td>Flyway SQL migrations (schema + seed data)</td></tr>
+</table>
+</div>
+
+<!-- ===================== 4. CLASS DOCUMENTATION ===================== -->
+<div class="section" id="s4">
+<h1>4. Class Documentation</h1>
+<p>Classes are grouped by layer. For each we give <b>responsibility</b>, <b>why it exists</b>, and <b>key dependencies</b>. The request/response flow and example usage follow the same pattern across a layer, shown once per layer to avoid repetition.</p>
+
+<h2>4.1 Layered Class Diagram</h2>
+<pre class="mermaid">
+flowchart TB
+  subgraph Controllers
+    TC[TurfController]; BC[BookingController]; CC[ConfigController]; CTC[ContactController]
+    AAC[AdminAuthController]; ABC[AdminBookingController]; ADC[AdminDashboardController]; ASC[AdminSlotBlockController]
+  end
+  subgraph Services
+    TS[TurfService]; AVS[AvailabilityService]; BS[BookingService]; PS[PricingService]
+    SBS[SlotBlockService]; DS[DashboardService]; NS[NotificationService]; AAS[AdminAuthService]
+  end
+  subgraph Repositories
+    TR[TurfRepository]; BR[BookingRepository]; SRR[SlotReservationRepository]; SBR[SlotBlockRepository]
+  end
+  BC --> BS; TC --> TS; TC --> AVS; ABC --> BS; ADC --> DS; ASC --> SBS; AAC --> AAS
+  BS --> AVS; BS --> PS; BS --> NS; BS --> BR; BS --> SRR
+  AVS --> SRR; SBS --> SBR; SBS --> SRR; TS --> TR
+</pre>
+
+<h3>4.2 Entry Point</h3>
+<table>
+  <tr><th>Class</th><th>Responsibility &amp; why</th></tr>
+  <tr><td><code>MaTurfParkApplication</code></td><td>Boots Spring. <code>@SpringBootApplication</code> + <code>main()</code> starts the embedded Tomcat and component scanning. Exists because every Spring Boot app needs a single launch class.</td></tr>
+</table>
+
+<h3>4.3 Configuration (<code>config</code>)</h3>
+<table>
+  <tr><th>Class</th><th>Responsibility</th><th>Depends on</th></tr>
+  <tr><td><code>SecurityConfig</code></td><td>Defines the security filter chain: which URLs are public vs authenticated, stateless sessions, CORS, password encoder, auth manager, and inserts the JWT filter. Also disables auto-registration of the filter.</td><td><code>JwtAuthFilter</code></td></tr>
+  <tr><td><code>JwtProperties</code></td><td>Type-safe binding of <code>app.security.jwt.*</code> (secret, expiration, issuer). A record.</td><td>—</td></tr>
+  <tr><td><code>AdminSeeder</code></td><td><code>CommandLineRunner</code> that creates a default admin on first startup (bcrypt hash). Prevents "no way to log in" on a fresh DB.</td><td><code>AdminUserRepository</code>, <code>PasswordEncoder</code></td></tr>
+  <tr><td><code>RequestLoggingConfig</code></td><td>Dev-only <code>CommonsRequestLoggingFilter</code> to log every HTTP request for debugging.</td><td>—</td></tr>
+</table>
+
+<h3>4.4 Controllers</h3>
+<p><b>Responsibility:</b> receive HTTP, validate the request DTO (<code>@Valid</code>), delegate to a service, return a response DTO. <b>Why:</b> keep the web layer thin and testable. <b>Flow:</b> see §2.4.</p>
+<table>
+  <tr><th>Class</th><th>Base path</th><th>Delegates to</th></tr>
+  <tr><td><code>TurfController</code></td><td><code>/api/v1/turfs</code></td><td>TurfService, AvailabilityService</td></tr>
+  <tr><td><code>BookingController</code></td><td><code>/api/v1/bookings</code></td><td>BookingService</td></tr>
+  <tr><td><code>ConfigController</code></td><td><code>/api/v1</code></td><td>ConfigService, FacilityService</td></tr>
+  <tr><td><code>ContactController</code></td><td><code>/api/v1/contact</code></td><td>ContactService</td></tr>
+  <tr><td><code>AdminAuthController</code></td><td><code>/api/v1/admin/auth</code></td><td>AdminAuthService</td></tr>
+  <tr><td><code>AdminBookingController</code></td><td><code>/api/v1/admin/bookings</code></td><td>BookingService</td></tr>
+  <tr><td><code>AdminDashboardController</code></td><td><code>/api/v1/admin/dashboard</code></td><td>DashboardService</td></tr>
+  <tr><td><code>AdminSlotBlockController</code></td><td><code>/api/v1/admin/slot-blocks</code></td><td>SlotBlockService</td></tr>
+  <tr><td><code>AdminTurfController</code></td><td><code>/api/v1/admin/turfs</code></td><td>TurfService</td></tr>
+  <tr><td><code>AdminContactController</code></td><td><code>/api/v1/admin/contact-inquiries</code></td><td>ContactService</td></tr>
+  <tr><td><code>AdminNotificationController</code></td><td><code>/api/v1/admin/notifications</code></td><td>NotificationQueryService</td></tr>
+  <tr><td><code>SpaForwardingController</code></td><td>SPA routes</td><td>forwards to <code>/index.html</code></td></tr>
+</table>
+<h4>Example — a controller is intentionally thin</h4>
+<pre><code>@RestController
+@RequestMapping("/api/v1/bookings")
+@RequiredArgsConstructor
+public class BookingController {
+    private final BookingService bookingService;   // injected by Spring
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public BookingResponse createBooking(@Valid @RequestBody CreateBookingRequest request) {
+        return bookingService.createBooking(request, BookingSource.WEB);
+    }
+}</code></pre>
+
+<h3>4.5 Services (business logic)</h3>
+<table>
+  <tr><th>Class</th><th>Responsibility</th><th>Key dependencies</th></tr>
+  <tr><td><code>TurfService</code></td><td>List active/all turfs, get by slug; map to <code>TurfResponse</code></td><td>TurfRepository, TurfMapper</td></tr>
+  <tr><td><code>AvailabilityService</code></td><td>Compute booked slots &amp; valid 1–4h start options for a date; assert a range is free</td><td>SlotReservationRepository, PricingService</td></tr>
+  <tr><td><code>PricingService</code></td><td>Resolve hourly rate (weekday/weekend/override) for a turf &amp; date</td><td>PricingRuleRepository, ArenaSettings</td></tr>
+  <tr><td><code>BookingService</code></td><td>Create booking (+ reservations), lookup, search, status changes, approve/reject/delete; the transactional core</td><td>BookingRepository, AvailabilityService, PricingService, NotificationService, AuditService</td></tr>
+  <tr><td><code>SlotBlockService</code></td><td>Create/release manual blocks; each block writes N slot reservations</td><td>SlotBlockRepository, SlotReservationRepository</td></tr>
+  <tr><td><code>DashboardService</code></td><td>Aggregate today's stats + weekly revenue (by day &amp; turf)</td><td>BookingRepository</td></tr>
+  <tr><td><code>NotificationService</code></td><td>Build WhatsApp message/URL, persist <code>notification_logs</code></td><td>NotificationLogRepository, ArenaSettings</td></tr>
+  <tr><td><code>NotificationQueryService</code></td><td>Read/paginate notification logs for admin</td><td>NotificationLogRepository</td></tr>
+  <tr><td><code>ContactService</code></td><td>Persist &amp; list contact enquiries</td><td>ContactInquiryRepository</td></tr>
+  <tr><td><code>ConfigService</code></td><td>Expose arena settings + slot definitions to the client</td><td>ArenaSettingsService</td></tr>
+  <tr><td><code>ArenaSettingsService</code></td><td>Load the singleton arena settings row</td><td>ArenaSettingsRepository</td></tr>
+  <tr><td><code>FacilityService</code></td><td>List active facilities (CMS content)</td><td>FacilityRepository</td></tr>
+  <tr><td><code>AdminAuthService</code></td><td>Validate credentials, issue JWT, update last-login</td><td>AdminUserRepository, PasswordEncoder, JwtTokenProvider</td></tr>
+  <tr><td><code>AuditService</code></td><td>Write admin action audit logs (cross-cutting)</td><td>AuditLogRepository</td></tr>
+</table>
+
+<h3>4.6 Repositories (<code>domain.repository</code>)</h3>
+<p><b>Responsibility:</b> database access via Spring Data JPA — you declare an interface, Spring generates the implementation. There are <b>13</b> repositories, one per aggregate: <code>TurfRepository</code>, <code>TurfImageRepository</code>, <code>ArenaSettingsRepository</code>, <code>PricingRuleRepository</code>, <code>AdminUserRepository</code>, <code>BookingRepository</code>, <code>SlotReservationRepository</code>, <code>SlotBlockRepository</code>, <code>BookingStatusHistoryRepository</code>, <code>NotificationLogRepository</code>, <code>ContactInquiryRepository</code>, <code>AuditLogRepository</code>, <code>FacilityRepository</code>.</p>
+<pre><code>public interface TurfRepository extends JpaRepository&lt;Turf, Long&gt; {
+    Optional&lt;Turf&gt; findBySlugAndActiveTrue(String slug);
+    List&lt;Turf&gt; findByActiveTrueOrderBySortOrderAsc();
+}</code></pre>
+
+<h3>4.7 Entities (<code>domain.entity</code>)</h3>
+<p><b>Responsibility:</b> map Java objects to DB tables. <b>13 entities:</b> <code>Turf</code>, <code>TurfImage</code>, <code>ArenaSettings</code>, <code>PricingRule</code>, <code>AdminUser</code>, <code>Booking</code>, <code>SlotReservation</code>, <code>SlotBlock</code>, <code>BookingStatusHistory</code>, <code>NotificationLog</code>, <code>ContactInquiry</code>, <code>AuditLog</code>, <code>Facility</code>. See §6 for the full column-level design.</p>
+
+<h3>4.8 DTOs &amp; Mappers</h3>
+<p><b>Request DTOs</b> (records with validation): <code>CreateBookingRequest</code>, <code>AdminLoginRequest</code>, <code>UpdateBookingStatusRequest</code>, <code>CreateSlotBlockRequest</code>, <code>ContactInquiryRequest</code>.
+<br><b>Response DTOs</b> (records, often <code>@Builder</code>): <code>TurfResponse</code>, <code>AvailabilityResponse</code>, <code>TimeSlotResponse</code>, <code>BookingResponse</code>, <code>AdminBookingResponse</code>, <code>BookingStatusHistoryResponse</code>, <code>DashboardStatsResponse</code>, <code>SlotBlockResponse</code>, <code>NotificationLogResponse</code>, <code>ContactInquiryResponse</code>, <code>FacilityResponse</code>, <code>ArenaConfigResponse</code>, <code>AdminLoginResponse</code>, <code>PagedResponse&lt;T&gt;</code>.
+<br><b>Mappers:</b> <code>BookingMapper</code>, <code>TurfMapper</code> convert entities to response DTOs so entities never leak to the API.</p>
+<div class="note"><b>Why DTOs?</b> They decouple the API contract from the DB schema. You can change a table without breaking clients, hide sensitive fields (e.g. password hash), and validate input in one place.</div>
+
+<h3>4.9 Security (<code>security</code>)</h3>
+<table>
+  <tr><th>Class</th><th>Responsibility</th></tr>
+  <tr><td><code>JwtTokenProvider</code></td><td>Generate &amp; parse JWTs using the configured secret/issuer/expiry</td></tr>
+  <tr><td><code>JwtAuthFilter</code></td><td>Runs once per request: reads <code>Authorization: Bearer</code>, validates the token, sets the authenticated user in the security context</td></tr>
+  <tr><td><code>AdminPrincipal</code></td><td>Lightweight authenticated-user object (id, username, role)</td></tr>
+  <tr><td><code>SecurityUtil</code></td><td>Helper to fetch the current admin from the security context</td></tr>
+</table>
+
+<h3>4.10 Exceptions &amp; Util</h3>
+<table>
+  <tr><th>Class</th><th>Responsibility</th></tr>
+  <tr><td><code>ApiException</code></td><td>Runtime exception carrying an <code>ErrorCode</code>; thrown by services for business errors</td></tr>
+  <tr><td><code>ErrorCode</code></td><td>Enum of every business error + its HTTP status &amp; default message</td></tr>
+  <tr><td><code>GlobalExceptionHandler</code></td><td><code>@RestControllerAdvice</code> that converts exceptions into RFC-7807 <code>ProblemDetail</code> JSON</td></tr>
+  <tr><td><code>BookingCodeGenerator</code></td><td>Produces human-friendly codes like <code>BK-1042</code></td></tr>
+  <tr><td><code>DateTimeUtil</code></td><td>IST-aware "today"/now helpers</td></tr>
+  <tr><td><code>SlotTimeUtil</code></td><td>Converts slot index &#8596; label (e.g. <code>13 &#8594; "07:00 PM"</code>)</td></tr>
+</table>
+</div>
+
+<!-- ===================== 5. ANNOTATIONS ===================== -->
+<div class="section" id="s5">
+<h1>5. Spring Annotations Guide</h1>
+<p>Annotations are metadata that tell Spring how to treat a class or method. Below is every annotation used in this project, what it does, when to use it, and a short example.</p>
+
+<h3>5.1 Application &amp; Web</h3>
+<table>
+  <tr><th>Annotation</th><th>Purpose / When to use</th></tr>
+  <tr><td><code>@SpringBootApplication</code></td><td>Marks the main class; enables auto-configuration + component scanning. Use once, on the launch class.</td></tr>
+  <tr><td><code>@RestController</code></td><td>A controller whose methods return data (JSON), not view names. Use for REST APIs.</td></tr>
+  <tr><td><code>@RequestMapping</code></td><td>Base URL path (and options) for a controller/method. Use at class level for the shared prefix.</td></tr>
+  <tr><td><code>@GetMapping</code> / <code>@PostMapping</code> / <code>@PutMapping</code> / <code>@DeleteMapping</code> / <code>@PatchMapping</code></td><td>Shortcuts for GET/POST/PUT/DELETE/PATCH on a method. Read / create / replace / delete / partial-update.</td></tr>
+  <tr><td><code>@PathVariable</code></td><td>Bind a URL segment to a parameter (<code>/turfs/{slug}</code>).</td></tr>
+  <tr><td><code>@RequestParam</code></td><td>Bind a query string param (<code>?date=...</code>).</td></tr>
+  <tr><td><code>@RequestBody</code></td><td>Bind the JSON request body to a DTO.</td></tr>
+  <tr><td><code>@ResponseStatus</code></td><td>Set the HTTP status for a handler (e.g. <code>201 CREATED</code>).</td></tr>
+  <tr><td><code>@Valid</code></td><td>Trigger Bean Validation on the incoming DTO.</td></tr>
+</table>
+<pre><code>@RestController
+@RequestMapping("/api/v1/turfs")
+public class TurfController {
+  @GetMapping("/{slug}")
+  public TurfResponse get(@PathVariable String slug) { ... }
+
+  @GetMapping("/{slug}/availability")
+  public AvailabilityResponse avail(@PathVariable String slug,
+                                    @RequestParam LocalDate date) { ... }
+}</code></pre>
+
+<h3>5.2 Beans &amp; Dependency Injection</h3>
+<table>
+  <tr><th>Annotation</th><th>Purpose / When to use</th></tr>
+  <tr><td><code>@Service</code></td><td>Marks a business-logic bean. Use on service classes.</td></tr>
+  <tr><td><code>@Repository</code></td><td>Marks a data-access bean (adds DB exception translation). Spring Data adds it implicitly to repositories.</td></tr>
+  <tr><td><code>@Component</code></td><td>Generic Spring-managed bean (filters, helpers).</td></tr>
+  <tr><td><code>@Configuration</code></td><td>Class that declares <code>@Bean</code> methods / config.</td></tr>
+  <tr><td><code>@Bean</code></td><td>Method whose return value becomes a Spring-managed bean. Use for third-party objects you can't annotate.</td></tr>
+  <tr><td><code>@Autowired</code></td><td>Inject a dependency. Prefer constructor injection; with a single constructor it's optional.</td></tr>
+  <tr><td><code>@RequiredArgsConstructor</code> <span class="small">(Lombok)</span></td><td>Generates a constructor for all <code>final</code> fields — the project's preferred DI style.</td></tr>
+  <tr><td><code>@Value</code></td><td>Inject a single property value (<code>${app.cors.allowed-origins}</code>).</td></tr>
+  <tr><td><code>@Profile</code></td><td>Only register a bean for certain profiles (e.g. <code>dev</code>).</td></tr>
+  <tr><td><code>@EnableConfigurationProperties</code></td><td>Register a <code>@ConfigurationProperties</code> record (e.g. <code>JwtProperties</code>).</td></tr>
+</table>
+<pre><code>@Service
+@RequiredArgsConstructor           // Lombok makes constructor for final fields
+public class BookingService {
+  private final BookingRepository bookingRepository;   // injected automatically
+  private final AvailabilityService availabilityService;
+}
+
+@Configuration
+@Profile("dev")
+public class RequestLoggingConfig {
+  @Bean
+  public CommonsRequestLoggingFilter requestLoggingFilter() { ... }
+}</code></pre>
+
+<h3>5.3 Persistence (JPA)</h3>
+<table>
+  <tr><th>Annotation</th><th>Purpose / When to use</th></tr>
+  <tr><td><code>@Entity</code></td><td>Marks a class as a JPA entity mapped to a table.</td></tr>
+  <tr><td><code>@Table</code></td><td>Customise table name / constraints.</td></tr>
+  <tr><td><code>@Id</code></td><td>Marks the primary key field.</td></tr>
+  <tr><td><code>@GeneratedValue</code></td><td>Auto-generate the PK (identity/sequence).</td></tr>
+  <tr><td><code>@Column</code></td><td>Customise a column (name, nullable, length).</td></tr>
+  <tr><td><code>@Enumerated</code></td><td>Persist an enum — use <code>EnumType.STRING</code> to store the name.</td></tr>
+  <tr><td><code>@Transactional</code></td><td>Run a method in a DB transaction (commit on success, rollback on exception). Use on multi-write service methods.</td></tr>
+</table>
+<pre><code>@Entity
+@Table(name = "bookings")
+public class Booking {
+  @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @Column(name = "booking_code", nullable = false, unique = true, length = 12)
+  private String bookingCode;
+
+  @Enumerated(EnumType.STRING)
+  private BookingStatus status;
+}
+
+@Service
+public class BookingService {
+  @Transactional                       // all-or-nothing
+  public BookingResponse createBooking(CreateBookingRequest req, BookingSource src) { ... }
+}</code></pre>
+
+<h3>5.4 Error Handling</h3>
+<table>
+  <tr><th>Annotation</th><th>Purpose / When to use</th></tr>
+  <tr><td><code>@ControllerAdvice</code> / <code>@RestControllerAdvice</code></td><td>Central class that handles exceptions across all controllers. <code>@RestControllerAdvice</code> = advice + <code>@ResponseBody</code>.</td></tr>
+  <tr><td><code>@ExceptionHandler</code></td><td>Method that handles a specific exception type and builds the error response.</td></tr>
+</table>
+<pre><code>@RestControllerAdvice
+public class GlobalExceptionHandler {
+  @ExceptionHandler(ApiException.class)
+  public ProblemDetail handleApi(ApiException ex) {
+    ErrorCode code = ex.getErrorCode();
+    return build(code.status(), code.name(), ex.getMessage());
+  }
+}</code></pre>
+</div>
+
+<!-- ===================== 6. DATABASE ===================== -->
+<div class="section" id="s6">
+<h1>6. Database Design</h1>
+
+<h2>6.1 Tables (14)</h2>
+<table>
+  <tr><th>Table</th><th>Purpose</th></tr>
+  <tr><td><code>turfs</code></td><td>The bookable grounds (slug, name, sport, pricing hints, media)</td></tr>
+  <tr><td><code>turf_images</code></td><td>Gallery images per turf</td></tr>
+  <tr><td><code>arena_settings</code></td><td>Singleton config row (hours, window, WhatsApp number, timezone)</td></tr>
+  <tr><td><code>pricing_rules</code></td><td>Weekday/weekend/date-override hourly rates</td></tr>
+  <tr><td><code>admin_users</code></td><td>Admin accounts (bcrypt hash, role)</td></tr>
+  <tr><td><code>bookings</code></td><td>Customer bookings with price snapshot &amp; status</td></tr>
+  <tr><td><code>slot_reservations</code></td><td>&#11088; Source of truth for slot occupancy (booking / block / future tournament)</td></tr>
+  <tr><td><code>slot_blocks</code></td><td>Manual admin blocks (maintenance/events)</td></tr>
+  <tr><td><code>booking_status_history</code></td><td>Audit trail of status changes per booking</td></tr>
+  <tr><td><code>notification_logs</code></td><td>WhatsApp/notification records</td></tr>
+  <tr><td><code>contact_inquiries</code></td><td>Contact-form submissions</td></tr>
+  <tr><td><code>audit_logs</code></td><td>Admin action audit trail</td></tr>
+  <tr><td><code>facilities</code></td><td>Static CMS "facilities" content</td></tr>
+  <tr><td><code>flyway_schema_history</code></td><td>Managed by Flyway (which migrations have run)</td></tr>
+</table>
+
+<h2>6.2 ER Diagram</h2>
+<pre class="mermaid">
+erDiagram
+  TURFS ||--o{ TURF_IMAGES : has
+  TURFS ||--o{ PRICING_RULES : priced_by
+  TURFS ||--o{ BOOKINGS : receives
+  TURFS ||--o{ SLOT_BLOCKS : blocks
+  TURFS ||--o{ SLOT_RESERVATIONS : occupies
+  BOOKINGS ||--o{ SLOT_RESERVATIONS : creates
+  BOOKINGS ||--o{ BOOKING_STATUS_HISTORY : tracks
+  BOOKINGS ||--o{ NOTIFICATION_LOGS : triggers
+  SLOT_BLOCKS ||--o{ SLOT_RESERVATIONS : creates
+  ADMIN_USERS ||--o{ SLOT_BLOCKS : creates
+  ADMIN_USERS ||--o{ BOOKING_STATUS_HISTORY : changes
+  ADMIN_USERS ||--o{ AUDIT_LOGS : performs
+  TURFS { bigint id PK
+          varchar slug UK
+          varchar name
+          varchar sport
+          boolean active }
+  BOOKINGS { bigint id PK
+             varchar booking_code UK
+             bigint turf_id FK
+             date booking_date
+             smallint start_slot_index
+             smallint duration_hours
+             varchar status
+             decimal total_amount }
+  SLOT_RESERVATIONS { bigint id PK
+                      bigint turf_id FK
+                      date slot_date
+                      smallint slot_index
+                      varchar source_type
+                      bigint source_id
+                      varchar status }
+</pre>
+
+<h2>6.3 Key Relationships</h2>
+<ul class="tight">
+  <li>One <b>turf</b> has many images, pricing rules, bookings, blocks and reservations.</li>
+  <li>One <b>booking</b> creates many <b>slot_reservations</b> (one per hour) and many status-history rows.</li>
+  <li>A <b>slot_block</b> also creates slot_reservations with <code>source_type='MANUAL_BLOCK'</code> — the same conflict engine as bookings.</li>
+  <li>Integrity guard: <code>UNIQUE(turf_id, slot_date, slot_index) WHERE status='ACTIVE'</code> makes double-booking impossible at the DB level.</li>
+</ul>
+
+<h2>6.4 Flyway Migrations &amp; Version History</h2>
+<table>
+  <tr><th>Version</th><th>File</th><th>What it does</th></tr>
+  <tr><td>V1</td><td>create_turfs</td><td>Turfs table</td></tr>
+  <tr><td>V2</td><td>create_turf_images</td><td>Turf gallery images</td></tr>
+  <tr><td>V3</td><td>create_arena_settings</td><td>Singleton settings</td></tr>
+  <tr><td>V4</td><td>create_pricing_rules</td><td>Pricing rules</td></tr>
+  <tr><td>V5</td><td>create_admin_users</td><td>Admin accounts</td></tr>
+  <tr><td>V6</td><td>create_bookings</td><td>Bookings</td></tr>
+  <tr><td>V7</td><td>create_slot_reservations</td><td>Slot occupancy + partial unique index</td></tr>
+  <tr><td>V8</td><td>create_slot_blocks</td><td>Manual blocks</td></tr>
+  <tr><td>V9</td><td>create_booking_status_history</td><td>Status audit trail</td></tr>
+  <tr><td>V10</td><td>create_notification_logs</td><td>Notifications</td></tr>
+  <tr><td>V11</td><td>create_contact_inquiries</td><td>Contact form</td></tr>
+  <tr><td>V12</td><td>create_audit_logs</td><td>Admin audit</td></tr>
+  <tr><td>V13</td><td>create_facilities</td><td>Facilities CMS</td></tr>
+  <tr><td>V14</td><td>seed_reference_data</td><td>Seed turfs, pricing, settings, facilities, default admin</td></tr>
+</table>
+<div class="warn"><b>Migration rule:</b> never edit an applied migration. Always add a new <code>V15__...sql</code>. Flyway checksums applied files and will refuse to start if a past migration changed.</div>
+</div>
+
+<!-- ===================== 7. API DOCS ===================== -->
+<div class="section" id="s7">
+<h1>7. API Documentation</h1>
+<p>Base URL: <code>/api/v1</code>. Errors use RFC-7807 <code>ProblemDetail</code> JSON. Admin endpoints require <code>Authorization: Bearer &lt;jwt&gt;</code>.</p>
+
+<h2>7.1 Public Endpoints</h2>
+<table>
+  <tr><th>Method</th><th>Path</th><th>Body / Params</th><th>Returns</th></tr>
+  <tr><td><span class="tag get">GET</span></td><td><code>/turfs</code></td><td>—</td><td><code>List&lt;TurfResponse&gt;</code></td></tr>
+  <tr><td><span class="tag get">GET</span></td><td><code>/turfs/{slug}</code></td><td>path: slug</td><td><code>TurfResponse</code></td></tr>
+  <tr><td><span class="tag get">GET</span></td><td><code>/turfs/{slug}/availability</code></td><td>query: <code>date=YYYY-MM-DD</code></td><td><code>AvailabilityResponse</code></td></tr>
+  <tr><td><span class="tag get">GET</span></td><td><code>/config/slots</code></td><td>—</td><td><code>ArenaConfigResponse</code></td></tr>
+  <tr><td><span class="tag get">GET</span></td><td><code>/facilities</code></td><td>—</td><td><code>List&lt;FacilityResponse&gt;</code></td></tr>
+  <tr><td><span class="tag post">POST</span></td><td><code>/bookings</code></td><td><code>CreateBookingRequest</code></td><td><code>BookingResponse</code> (201)</td></tr>
+  <tr><td><span class="tag get">GET</span></td><td><code>/bookings/{bookingCode}</code></td><td>path: code</td><td><code>BookingResponse</code></td></tr>
+  <tr><td><span class="tag post">POST</span></td><td><code>/contact</code></td><td><code>ContactInquiryRequest</code></td><td><code>ContactInquiryResponse</code> (201)</td></tr>
+</table>
+
+<h2>7.2 Admin Endpoints (JWT required)</h2>
+<table>
+  <tr><th>Method</th><th>Path</th><th>Body / Params</th><th>Returns</th></tr>
+  <tr><td><span class="tag post">POST</span></td><td><code>/admin/auth/login</code></td><td><code>AdminLoginRequest</code></td><td><code>AdminLoginResponse</code></td></tr>
+  <tr><td><span class="tag get">GET</span></td><td><code>/admin/dashboard/stats</code></td><td>—</td><td><code>DashboardStatsResponse</code></td></tr>
+  <tr><td><span class="tag get">GET</span></td><td><code>/admin/bookings</code></td><td>query: turfId, status, q, dateFrom, dateTo, page, size</td><td><code>PagedResponse&lt;AdminBookingResponse&gt;</code></td></tr>
+  <tr><td><span class="tag get">GET</span></td><td><code>/admin/bookings/{id}</code></td><td>path: id</td><td><code>AdminBookingResponse</code></td></tr>
+  <tr><td><span class="tag patch">PATCH</span></td><td><code>/admin/bookings/{id}/status</code></td><td><code>UpdateBookingStatusRequest</code></td><td><code>AdminBookingResponse</code></td></tr>
+  <tr><td><span class="tag post">POST</span></td><td><code>/admin/bookings/{id}/approve</code></td><td>query: reason?</td><td><code>AdminBookingResponse</code></td></tr>
+  <tr><td><span class="tag post">POST</span></td><td><code>/admin/bookings/{id}/reject</code></td><td>query: reason?</td><td><code>AdminBookingResponse</code></td></tr>
+  <tr><td><span class="tag delete">DELETE</span></td><td><code>/admin/bookings/{id}</code></td><td>path: id</td><td>204 No Content</td></tr>
+  <tr><td><span class="tag get">GET</span></td><td><code>/admin/slot-blocks</code></td><td>—</td><td><code>List&lt;SlotBlockResponse&gt;</code></td></tr>
+  <tr><td><span class="tag post">POST</span></td><td><code>/admin/slot-blocks</code></td><td><code>CreateSlotBlockRequest</code></td><td><code>SlotBlockResponse</code> (201)</td></tr>
+  <tr><td><span class="tag delete">DELETE</span></td><td><code>/admin/slot-blocks/{id}</code></td><td>path: id</td><td>204 No Content</td></tr>
+  <tr><td><span class="tag get">GET</span></td><td><code>/admin/turfs</code></td><td>—</td><td><code>List&lt;TurfResponse&gt;</code> (incl. inactive)</td></tr>
+  <tr><td><span class="tag get">GET</span></td><td><code>/admin/contact-inquiries</code></td><td>query: page, size</td><td><code>PagedResponse&lt;ContactInquiryResponse&gt;</code></td></tr>
+  <tr><td><span class="tag get">GET</span></td><td><code>/admin/notifications</code></td><td>query: page, size</td><td><code>PagedResponse&lt;NotificationLogResponse&gt;</code></td></tr>
+</table>
+
+<h2>7.3 Request / Response Examples</h2>
+<h4>Create booking</h4>
+<pre><code>POST /api/v1/bookings
+{
+  "turfId": "football-5s",
+  "date": "2026-07-05",
+  "startSlotIndex": 13,
+  "hours": 2,
+  "name": "Arun Kumar",
+  "mobile": "9514939993"
+}
+
+201 Created
+{
+  "id": "BK-1042", "name": "Arun Kumar", "mobile": "9514939993",
+  "turfId": "football-5s", "date": "2026-07-05", "time": "07:00 PM",
+  "hours": 2, "status": "PENDING", "paymentStatus": "UNPAID",
+  "hourlyRate": 800, "totalAmount": 1600,
+  "whatsappUrl": "https://wa.me/918524940394?text=..."
+}</code></pre>
+<h4>Admin login</h4>
+<pre><code>POST /api/v1/admin/auth/login
+{ "username": "admin", "password": "admin123" }
+
+200 OK
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9...",
+  "expiresIn": 28800,
+  "user": { "id": 1, "username": "admin", "fullName": "MA Turf Park Admin", "role": "SUPER_ADMIN" }
+}</code></pre>
+
+<h2>7.4 Validation Rules (request DTOs)</h2>
+<table>
+  <tr><th>Field</th><th>Rule</th></tr>
+  <tr><td>turfId</td><td>not blank</td></tr>
+  <tr><td>date</td><td>required, today or future</td></tr>
+  <tr><td>startSlotIndex</td><td>0–15</td></tr>
+  <tr><td>hours</td><td>1–4</td></tr>
+  <tr><td>name</td><td>not blank, 3–120 chars</td></tr>
+  <tr><td>mobile</td><td>regex <code>^[6-9]\d{9}$</code> (10-digit Indian)</td></tr>
+  <tr><td>contact.email</td><td>valid email (optional)</td></tr>
+  <tr><td>reason / notes</td><td>&#8804; 200 / &#8804; 2000 chars</td></tr>
+</table>
+
+<h2>7.5 Error Responses (ProblemDetail)</h2>
+<pre><code>409 Conflict
+{
+  "type": "https://api.maturfpark.in/errors/slot-unavailable",
+  "title": "SLOT_UNAVAILABLE",
+  "status": 409,
+  "detail": "One or more slots are already reserved",
+  "code": "SLOT_UNAVAILABLE",
+  "timestamp": "2026-07-02T09:12:00+05:30"
+}</code></pre>
+<table>
+  <tr><th>Code</th><th>HTTP</th><th>Meaning</th></tr>
+  <tr><td>TURF_NOT_FOUND / BOOKING_NOT_FOUND / SLOT_BLOCK_NOT_FOUND</td><td>404</td><td>Entity missing</td></tr>
+  <tr><td>DATE_IN_PAST / DATE_OUT_OF_RANGE / INVALID_DURATION / SLOT_OUT_OF_RANGE / INVALID_NAME / INVALID_MOBILE / INVALID_STATUS_TRANSITION / VALIDATION_ERROR</td><td>400</td><td>Bad input</td></tr>
+  <tr><td>SLOT_UNAVAILABLE / DUPLICATE_BOOKING</td><td>409</td><td>Conflict</td></tr>
+  <tr><td>UNAUTHORIZED</td><td>401</td><td>Bad credentials / missing token</td></tr>
+  <tr><td>FORBIDDEN</td><td>403</td><td>No permission</td></tr>
+  <tr><td>INTERNAL_ERROR</td><td>500</td><td>Unexpected</td></tr>
+</table>
+</div>
+
+<!-- ===================== 8. BUSINESS FLOWS ===================== -->
+<div class="section" id="s8">
+<h1>8. Business Flow Documentation</h1>
+
+<h2>8.1 User Booking Flow</h2>
+<pre class="mermaid">
+sequenceDiagram
+  participant U as Customer
+  participant FE as React
+  participant BC as BookingController
+  participant BS as BookingService
+  participant AV as AvailabilityService
+  participant PR as PricingService
+  participant DB as PostgreSQL
+  U->>FE: pick turf, date, slot, hours
+  FE->>BC: POST /api/v1/bookings
+  BC->>BS: createBooking(request)
+  BS->>AV: assert slots free (range)
+  AV->>DB: check active reservations
+  BS->>PR: resolve hourly rate
+  BS->>DB: INSERT booking + N slot_reservations (ACTIVE)
+  Note over DB: partial unique index blocks double-booking (409)
+  BS-->>BC: BookingResponse (+whatsappUrl)
+  BC-->>FE: 201 Created
+</pre>
+
+<h2>8.2 Admin Approval Flow</h2>
+<pre class="mermaid">
+sequenceDiagram
+  participant A as Admin
+  participant FE as Admin UI
+  participant AC as AdminBookingController
+  participant BS as BookingService
+  participant DB as PostgreSQL
+  A->>FE: click Approve / Reject
+  FE->>AC: POST /admin/bookings/{id}/approve (Bearer JWT)
+  AC->>BS: approve(id, reason)
+  BS->>DB: update status, write booking_status_history
+  alt reject/cancel
+    BS->>DB: set related slot_reservations = RELEASED
+  end
+  BS-->>AC: AdminBookingResponse
+  AC-->>FE: 200 OK
+</pre>
+
+<h2>8.3 Slot Blocking Flow</h2>
+<ul class="tight">
+  <li>Admin posts <code>CreateSlotBlockRequest</code> (turf, date, start, hours, reason).</li>
+  <li><code>SlotBlockService</code> validates the range, inserts a <code>slot_blocks</code> row and N <code>slot_reservations</code> with <code>source_type='MANUAL_BLOCK'</code>.</li>
+  <li>Those slots now conflict with any booking attempt (same unique index).</li>
+  <li>Releasing a block sets its reservations to <code>RELEASED</code>, freeing the slots.</li>
+</ul>
+
+<h2>8.4 Revenue Calculation Flow</h2>
+<ul class="tight">
+  <li><code>DashboardService</code> aggregates <code>bookings</code> where status &#8712; {PENDING, CONFIRMED} (CANCELLED excluded).</li>
+  <li>Today's revenue = sum of today's qualifying bookings; weekly = grouped by day and by turf for the current week.</li>
+  <li><code>confirmedPercent</code> = confirmed / total &times; 100.</li>
+</ul>
+
+<h2>8.5 WhatsApp Notification Flow (Phase 1 = deep-link)</h2>
+<ul class="tight">
+  <li>On booking, <code>NotificationService</code> builds a <code>wa.me</code> URL with a pre-filled message and writes a <code>notification_logs</code> row (<code>delivery_type=DEEP_LINK</code>).</li>
+  <li>The URL is returned to the client, which opens WhatsApp. <b>Phase 2 (future):</b> swap in the WhatsApp Business Cloud API without changing <code>BookingService</code>.</li>
+</ul>
+
+<h2>8.6 OTP Verification Flow (Future)</h2>
+<ul class="tight">
+  <li>Planned: before creating a booking, send an OTP to the customer's mobile; verify it, then proceed.</li>
+  <li>Integration point: a new <code>OtpService</code> + a pre-booking verify endpoint; no change to slot/reservation logic.</li>
+</ul>
+</div>
+
+<!-- ===================== 9. DEPLOYMENT ===================== -->
+<div class="section" id="s9">
+<h1>9. Deployment Guide</h1>
+
+<h2>9.1 Local Setup (Windows, this machine)</h2>
+<ol>
+  <li>Install/verify <b>JDK 17</b>, <b>Maven</b>, <b>Node 18+</b>, <b>PostgreSQL</b>.</li>
+  <li>Start PostgreSQL and create the DB &amp; role (<code>maturfpark</code>/<code>maturfpark</code>).</li>
+  <li>Run the backend (profile <code>dev</code>) &#8594; it applies Flyway migrations and seeds the admin.</li>
+  <li>Run the frontend dev server and open <code>http://localhost:5173</code>.</li>
+</ol>
+<div class="note">On the current machine: JDK at <code>C:\Program Files\Microsoft\jdk-17...</code>, Maven at <code>D:\tools\apache-maven-3.9.6</code>, PostgreSQL 17 at <code>D:\tools\pg17\pgsql</code> (data dir <code>D:\tools\pg17\data</code>).</div>
+
+<h2>9.2 Maven Commands (in <code>backend/</code>)</h2>
+<pre><code># run in dev
+mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
+
+# build backend only (skip building the SPA)
+mvn clean package -Dfrontend.skip=true
+
+# full build: builds React app + bundles it into the JAR
+mvn clean package
+
+# run the built jar
+java -jar target/maturf.jar</code></pre>
+
+<h2>9.3 npm Commands (in <code>frontend/</code>)</h2>
+<pre><code>npm install       # install dependencies
+npm run dev       # dev server at http://localhost:5173
+npm run build     # production build -> dist/
+npm run preview   # preview the production build</code></pre>
+
+<h2>9.4 Docker Commands (in <code>docker/</code>)</h2>
+<pre><code>docker compose up --build      # db + backend + frontend
+docker compose up db           # only the database
+docker compose down            # stop everything</code></pre>
+
+<h2>9.5 Environment Variables</h2>
+<table>
+  <tr><th>Variable</th><th>Used by</th><th>Meaning</th></tr>
+  <tr><td><code>SPRING_PROFILES_ACTIVE</code></td><td>backend</td><td><code>dev</code> (default) or <code>prod</code></td></tr>
+  <tr><td><code>DB_URL / DB_USERNAME / DB_PASSWORD</code></td><td>backend</td><td>PostgreSQL connection</td></tr>
+  <tr><td><code>CORS_ORIGINS</code></td><td>backend</td><td>Allowed frontend origin(s)</td></tr>
+  <tr><td><code>JWT_SECRET</code></td><td>backend</td><td>Base64 256-bit signing key (<b>override in prod</b>)</td></tr>
+  <tr><td><code>APP_ADMIN_DEFAULT_PASSWORD</code></td><td>backend</td><td>Override the seeded admin password</td></tr>
+  <tr><td><code>VITE_API_BASE_URL</code></td><td>frontend</td><td>Backend API base (e.g. <code>http://localhost:8080/api/v1</code>)</td></tr>
+</table>
+
+<h2>9.6 Production Deployment Steps</h2>
+<ol>
+  <li>Provision managed PostgreSQL; set <code>DB_*</code>, a strong <code>JWT_SECRET</code>, and <code>CORS_ORIGINS</code>.</li>
+  <li>Set <code>SPRING_PROFILES_ACTIVE=prod</code>.</li>
+  <li>Build: <code>mvn clean package</code> (produces a single JAR with the SPA bundled), <b>or</b> build the two Docker images.</li>
+  <li>Deploy the JAR behind HTTPS (reverse proxy) <b>or</b> run <code>docker compose</code>.</li>
+  <li>Flyway runs migrations automatically on first boot; verify <code>/actuator/health</code>.</li>
+  <li>Log in and immediately change the default admin password.</li>
+</ol>
+</div>
+
+<!-- ===================== 10. TROUBLESHOOTING ===================== -->
+<div class="section" id="s10">
+<h1>10. Troubleshooting Guide</h1>
+
+<h2>10.1 Maven Issues</h2>
+<table>
+  <tr><th>Symptom</th><th>Cause / Fix</th></tr>
+  <tr><td><code>'mvn' is not recognized</code></td><td>Maven not on PATH. Add <code>D:\tools\apache-maven-3.9.6\bin</code> to PATH and set <code>JAVA_HOME</code> to the JDK 17 folder.</td></tr>
+  <tr><td>Build tries to install Node and fails offline</td><td>Use <code>-Dfrontend.skip=true</code> to skip the frontend build step.</td></tr>
+  <tr><td>Frontend not bundled / wrong dir</td><td><code>pom.xml</code> uses <code>frontend.dir=${project.basedir}/../frontend</code>. Keep <code>frontend/</code> next to <code>backend/</code>.</td></tr>
+</table>
+
+<h2>10.2 Frontend Issues</h2>
+<table>
+  <tr><th>Symptom</th><th>Cause / Fix</th></tr>
+  <tr><td>Calls go nowhere / 404</td><td><code>VITE_API_BASE_URL</code> wrong in <code>frontend/.env</code>. Point it at the running backend.</td></tr>
+  <tr><td><code>EADDRINUSE :5173</code></td><td>Another Vite instance running; stop it or use another port.</td></tr>
+  <tr><td>Blank page after build</td><td>Check the browser Console; ensure API base URL and routing are correct.</td></tr>
+</table>
+
+<h2>10.3 Database Issues</h2>
+<table>
+  <tr><th>Symptom</th><th>Cause / Fix</th></tr>
+  <tr><td><code>Connection to localhost:5432 refused</code></td><td>PostgreSQL not running. Start it: <code>pg_ctl -D D:\tools\pg17\data start</code>.</td></tr>
+  <tr><td>Flyway "validate failed" / checksum mismatch</td><td>An applied migration was edited. Never edit applied migrations — add a new <code>V15</code>.</td></tr>
+  <tr><td>Hibernate schema validation error</td><td>DB schema doesn't match entities. Ensure all migrations ran; <code>ddl-auto</code> is <code>validate</code> by design.</td></tr>
+</table>
+
+<h2>10.4 CORS Issues</h2>
+<table>
+  <tr><th>Symptom</th><th>Cause / Fix</th></tr>
+  <tr><td>Browser blocks request (CORS)</td><td>Add the frontend origin to <code>CORS_ORIGINS</code> / <code>app.cors.allowed-origins</code>. Dev default allows <code>http://localhost:5173</code>.</td></tr>
+  <tr><td>No CORS needed</td><td>When served as the single bundled JAR, frontend + API share the origin.</td></tr>
+</table>
+
+<h2>10.5 Deployment Issues</h2>
+<table>
+  <tr><th>Symptom</th><th>Cause / Fix</th></tr>
+  <tr><td><code>Port 8080 was already in use</code></td><td>Another backend instance is running. Stop it (<code>Get-NetTCPConnection -LocalPort 8080</code> &#8594; <code>Stop-Process</code>) or set <code>--server.port=8081</code>.</td></tr>
+  <tr><td><code>JwtProperties ... is null</code> (NPE)</td><td>Do not <code>new</code> beans manually — use constructor injection so Spring supplies <code>JwtProperties</code>/filters. (Fixed in this project.)</td></tr>
+  <tr><td>401 on login with correct-looking password</td><td>Use the seeded credentials <code>admin</code>/<code>admin123</code> (dev), or the value of <code>APP_ADMIN_DEFAULT_PASSWORD</code>.</td></tr>
+</table>
+</div>
+
+<!-- ===================== 11. ROADMAP ===================== -->
+<div class="section" id="s11">
+<h1>11. Future Roadmap</h1>
+<table>
+  <tr><th>Feature</th><th>Plan</th><th>Schema impact</th></tr>
+  <tr><td>OTP login / verification</td><td>Send &amp; verify OTP before booking; optional admin 2FA</td><td>New <code>otp_*</code> table; no change to bookings</td></tr>
+  <tr><td>WhatsApp notifications (API)</td><td>Replace deep-link with WhatsApp Business Cloud API adapter</td><td><code>notification_logs.delivery_type=API</code>; no core change</td></tr>
+  <tr><td>Payment gateway</td><td>Razorpay/PhonePe after booking; webhook updates payment status</td><td>New <code>payments</code> table; reuse <code>bookings.payment_status</code></td></tr>
+  <tr><td>Analytics dashboard</td><td>Deeper utilisation &amp; revenue reports, exports</td><td>Read-only views; new <code>report_exports</code></td></tr>
+  <tr><td>Tournament management</td><td>Schedule matches that reserve slots</td><td>New tables; same <code>slot_reservations</code> engine (<code>source_type=TOURNAMENT</code>)</td></tr>
+</table>
+<div class="note"><b>Why the schema won't break:</b> <code>slot_reservations.source_type</code> is polymorphic, prices are snapshotted on bookings, <code>payment_status</code> already exists, and the API is versioned (<code>/api/v1</code>). New modules add tables and nullable FKs only.</div>
+</div>
+
+<!-- ===================== 12. APPENDIX ===================== -->
+<div class="section" id="s12">
+<h1>12. Appendix — Developer Notes &amp; Glossary</h1>
+
+<h2>12.1 Developer Notes</h2>
+<ul class="tight">
+  <li><b>Slot index convention:</b> 0 = 6:00 AM … 15 = 9:00 PM start. Last bookable start is 15; a booking must fit within 0–15.</li>
+  <li><b>Price snapshot:</b> the hourly rate is stored on the booking at creation, so later price changes don't rewrite history.</li>
+  <li><b>Constructor injection everywhere:</b> use <code>final</code> fields + <code>@RequiredArgsConstructor</code>. Never <code>new</code> a Spring bean by hand (that caused the JWT NPE).</li>
+  <li><b>DTOs are records:</b> immutable, concise; response DTOs often use Lombok <code>@Builder</code>.</li>
+  <li><b>Transactions:</b> multi-write service methods (create booking, change status, block slots) are <code>@Transactional</code> so partial writes roll back.</li>
+  <li><b>Never edit applied Flyway migrations</b> — always add a new versioned file.</li>
+  <li><b>Dev request logging:</b> enabled via <code>RequestLoggingConfig</code> + <code>application-dev.yml</code>; look for <code>HTTP REQUEST:</code> lines.</li>
+</ul>
+
+<h2>12.2 Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Meaning</th></tr>
+  <tr><td>DTO</td><td>Data Transfer Object — the JSON shape sent/received by the API</td></tr>
+  <tr><td>Entity</td><td>A Java class mapped to a DB table (JPA)</td></tr>
+  <tr><td>Repository</td><td>Interface that provides DB queries (Spring Data JPA)</td></tr>
+  <tr><td>JWT</td><td>JSON Web Token — a signed token proving the admin is logged in</td></tr>
+  <tr><td>Flyway</td><td>Tool that versions &amp; applies SQL migrations</td></tr>
+  <tr><td>Slot reservation</td><td>One row = one turf occupied for one hour on one date</td></tr>
+  <tr><td>Bean</td><td>An object managed (created &amp; injected) by Spring</td></tr>
+  <tr><td>Profile</td><td>A named config set (<code>dev</code>, <code>prod</code>) that toggles beans/properties</td></tr>
+</table>
+
+<div class="note" style="margin-top:30px;text-align:center">
+  <b>MA Turf Park — Developer Handbook</b><br>
+  <span class="small">This document reflects the actual implemented codebase (package <code>in.maturfpark</code>). For deeper design rationale see <code>docs/architecture/BACKEND_ARCHITECTURE.md</code>.</span>
+</div>
+</div>
+
+</body>
+</html>
