@@ -14,50 +14,55 @@ import java.time.OffsetDateTime;
 @Builder
 public class User {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @Column(name = "full_name", nullable = false, length = 120)
-    private String fullName;
+	@Column(name = "full_name", nullable = false, length = 120)
+	private String fullName;
 
-    // Optional: registration no longer collects email (mobile + WhatsApp OTP is
-    // the identity). Kept unique so any supplied email stays unambiguous.
-    @Column(unique = true, length = 160)
-    private String email;
+	// Optional: registration no longer collects email (mobile + WhatsApp OTP is
+	// the identity). Kept unique so any supplied email stays unambiguous.
+	@Column(unique = true, length = 160)
+	private String email;
 
-    @Column(name = "mobile_number", nullable = false, unique = true, length = 10)
-    private String mobileNumber;
+	@Column(name = "mobile_number", nullable = false, unique = true, length = 10)
+	private String mobileNumber;
 
-    @Column(name = "password_hash", nullable = false, length = 255)
-    private String passwordHash;
+	@Column(name = "password_hash", nullable = false, length = 255)
+	private String passwordHash;
 
-    @Column(name = "is_mobile_verified", nullable = false)
-    @Builder.Default
-    private Boolean mobileVerified = false;
+	@Column(name = "is_mobile_verified", nullable = false)
+	@Builder.Default
+	private Boolean mobileVerified = false;
 
-    @Column(nullable = false)
-    @Builder.Default
-    private Boolean active = true;
+	@Column(nullable = false)
+	@Builder.Default
+	private Boolean active = true;
 
-    @Column(name = "last_login_at")
-    private OffsetDateTime lastLoginAt;
+	@Column(name = "profile_image_id")
+	private Long profileImageId;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private OffsetDateTime createdAt;
+	@Column(name = "last_login_at")
+	private OffsetDateTime lastLoginAt;
 
-    @Column(name = "updated_at", nullable = false)
-    private OffsetDateTime updatedAt;
+	@Column(name = "created_at", nullable = false, updatable = false)
+	private OffsetDateTime createdAt;
 
-    @PrePersist
-    void onCreate() {
-        OffsetDateTime now = OffsetDateTime.now();
-        if (createdAt == null) createdAt = now;
-        if (updatedAt == null) updatedAt = now;
-    }
+	@Column(name = "updated_at", nullable = false)
+	private OffsetDateTime updatedAt;
 
-    @PreUpdate
-    void onUpdate() {
-        updatedAt = OffsetDateTime.now();
-    }
+	@PrePersist
+	void onCreate() {
+		OffsetDateTime now = OffsetDateTime.now();
+		if (createdAt == null)
+			createdAt = now;
+		if (updatedAt == null)
+			updatedAt = now;
+	}
+
+	@PreUpdate
+	void onUpdate() {
+		updatedAt = OffsetDateTime.now();
+	}
 }

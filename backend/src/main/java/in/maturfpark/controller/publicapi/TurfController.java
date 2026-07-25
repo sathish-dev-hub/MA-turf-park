@@ -17,24 +17,23 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TurfController {
 
-    private final TurfService turfService;
-    private final AvailabilityService availabilityService;
+	private final TurfService turfService;
+	private final AvailabilityService availabilityService;
 
-    @GetMapping
-    public List<TurfResponse> listTurfs() {
-        return turfService.listActive();
-    }
+	@GetMapping
+	public List<TurfResponse> listTurfs() {
+		return turfService.listActive();
+	}
 
-    @GetMapping("/{slug}")
-    public TurfResponse getTurf(@PathVariable String slug) {
-        return turfService.getBySlug(slug);
-    }
+	@GetMapping("/{slug}")
+	public TurfResponse getTurf(@PathVariable String slug) {
+		return turfService.getBySlug(slug);
+	}
 
-    @GetMapping("/{slug}/availability")
-    public AvailabilityResponse getAvailability(
-            @PathVariable String slug,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        LocalDate target = (date != null) ? date : DateTimeUtil.today();
-        return availabilityService.getAvailability(slug, target);
-    }
+	@GetMapping("/{slug}/availability")
+	public AvailabilityResponse getAvailability(@PathVariable String slug,
+			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+		LocalDate target = (date != null) ? date : DateTimeUtil.today();
+		return availabilityService.getAvailability(slug, target);
+	}
 }

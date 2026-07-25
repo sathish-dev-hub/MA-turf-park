@@ -17,36 +17,37 @@ import java.time.OffsetDateTime;
 @Builder
 public class SlotReservation {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @Column(name = "turf_id", nullable = false)
-    private Long turfId;
+	@Column(name = "turf_id", nullable = false)
+	private Long turfId;
 
-    @Column(name = "slot_date", nullable = false)
-    private LocalDate slotDate;
+	@Column(name = "slot_date", nullable = false)
+	private LocalDate slotDate;
 
-    @Column(name = "slot_index", nullable = false)
-    private Short slotIndex;
+	@Column(name = "slot_index", nullable = false)
+	private Short slotIndex;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "source_type", nullable = false, length = 20)
-    private ReservationSourceType sourceType;
+	@Enumerated(EnumType.STRING)
+	@Column(name = "source_type", nullable = false, length = 20)
+	private ReservationSourceType sourceType;
 
-    @Column(name = "source_id", nullable = false)
-    private Long sourceId;
+	@Column(name = "source_id", nullable = false)
+	private Long sourceId;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    @Builder.Default
-    private ReservationStatus status = ReservationStatus.ACTIVE;
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 20)
+	@Builder.Default
+	private ReservationStatus status = ReservationStatus.ACTIVE;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private OffsetDateTime createdAt;
+	@Column(name = "created_at", nullable = false, updatable = false)
+	private OffsetDateTime createdAt;
 
-    @PrePersist
-    void onCreate() {
-        if (createdAt == null) createdAt = OffsetDateTime.now();
-    }
+	@PrePersist
+	void onCreate() {
+		if (createdAt == null)
+			createdAt = OffsetDateTime.now();
+	}
 }

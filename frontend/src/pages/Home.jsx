@@ -7,7 +7,6 @@ import {
   ArrowRight,
   CalendarCheck,
   Star,
-  Quote,
 } from 'lucide-react'
 import Hero from '../components/Hero.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
@@ -15,23 +14,31 @@ import TurfCard from '../components/TurfCard.jsx'
 import FacilityCard from '../components/FacilityCard.jsx'
 import Reveal from '../components/Reveal.jsx'
 import Counter from '../components/Counter.jsx'
+import EventAnnouncement from '../components/EventAnnouncement.jsx'
+import GoogleReviews from '../components/GoogleReviews.jsx'
+import useActiveEvents from '../hooks/useActiveEvents.js'
+import { mediaUrl } from '../lib/api.js'
 import { turfs } from '../data/turfs'
 import { FACILITIES } from '../data/facilities'
-import { TESTIMONIALS, SITE } from '../data/site'
+import { SITE } from '../data/site'
 
 const STATS = [
-  { icon: Trophy, value: '3', label: 'Premium Arenas' },
+  { icon: Trophy, value: '2', label: 'Premium Arenas' },
   { icon: Users, value: '570+', label: 'Happy Players' },
   { icon: Target, value: '4.8★', label: 'Avg. Rating' },
   { icon: HeartHandshake, value: '16hrs', label: 'Open Daily' },
 ]
 
 export default function Home() {
+  const { at } = useActiveEvents()
+  const heroEvent = at('HOME_HERO').find((e) => e.bannerMediaId)
+  const announcement = at('HOME_ANNOUNCEMENT')[0]
+
   return (
     <div>
-      <Hero />
+      <Hero bannerImage={heroEvent ? mediaUrl(heroEvent.bannerMediaId) : null} />
 
-      {/* Stats strip */}
+      {/* Stats strip — pulled up to overlap the hero */}
       <section className="relative z-20 -mt-12 px-5 sm:px-8 lg:px-16">
         <div className="max-w-5xl mx-auto glass-strong rounded-3xl p-4 sm:p-5 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {STATS.map((s) => (
@@ -47,6 +54,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      {announcement && <EventAnnouncement event={announcement} />}
 
       {/* Turfs */}
       <section id="turfs" className="px-5 sm:px-8 lg:px-16 pt-14 lg:pt-20 pb-16 lg:pb-24">
@@ -154,44 +163,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section id="testimonials" className="section-pad bg-royal-50/60 dark:bg-white/[0.02]">
-        <div className="container-max">
-          <Reveal>
-            <SectionHeading
-              eyebrow="Testimonials"
-              title="Trusted By Players Across Madurai"
-              subtitle="Teams and families love our world-class arenas and friendly atmosphere."
-            />
-          </Reveal>
-          <div className="grid gap-6 md:grid-cols-3">
-            {TESTIMONIALS.map((t, i) => (
-              <Reveal key={t.name} delay={i * 120}>
-                <figure className="group glass rounded-3xl p-7 h-full flex flex-col transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-neon hover:ring-1 hover:ring-royal-400/50">
-                  <Quote className="h-9 w-9 text-royal-500/30 dark:text-sky-accent/30" />
-                  <div className="mt-3 flex items-center gap-0.5 text-yellow-400">
-                    {[...Array(t.rating)].map((_, s) => (
-                      <Star key={s} className="h-4 w-4 fill-yellow-400" />
-                    ))}
-                  </div>
-                  <blockquote className="mt-4 flex-1 text-slate-600 dark:text-slate-300 leading-relaxed">
-                    “{t.quote}”
-                  </blockquote>
-                  <figcaption className="mt-6 flex items-center gap-3">
-                    <span className="grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-royal-600 to-sky-accent text-white font-bold shadow-neon">
-                      {t.name.charAt(0)}
-                    </span>
-                    <span>
-                      <span className="block font-semibold">— {t.name}</span>
-                      <span className="block text-xs text-slate-400">Verified Player</span>
-                    </span>
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Live Google Reviews (replaces static testimonials) */}
+      <GoogleReviews />
 
       {/* CTA */}
       <section className="px-5 sm:px-8 lg:px-16 pb-20">
@@ -218,7 +191,7 @@ export default function Home() {
             <div className="mt-8 grid grid-cols-3 gap-3 sm:gap-6 max-w-xl mx-auto">
               {[
                 { end: 570, suffix: '+', label: 'Happy Players' },
-                { end: 3, suffix: '', label: 'Premium Arenas' },
+                { end: 2, suffix: '', label: 'Premium Arenas' },
                 { end: 16, suffix: 'hrs', label: 'Open Daily' },
               ].map((c) => (
                 <div key={c.label} className="rounded-2xl bg-white/10 backdrop-blur border border-white/15 py-4 px-2">

@@ -9,8 +9,7 @@ import java.util.List;
 
 public interface PricingRuleRepository extends JpaRepository<PricingRule, Long> {
 
-    List<PricingRule> findByActiveTrue();
+	List<PricingRule> findByActiveTrue();
 
-    List<PricingRule> findByActiveTrueAndRuleTypeAndEffectiveDate(
-            PricingRuleType ruleType, LocalDate effectiveDate);
+	List<PricingRule> findByActiveTrueAndRuleTypeAndEffectiveDate(PricingRuleType ruleType, LocalDate effectiveDate);
 }

@@ -17,40 +17,41 @@ import java.time.OffsetDateTime;
 @Builder
 public class NotificationLog {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @Column(name = "booking_id")
-    private Long bookingId;
+	@Column(name = "booking_id")
+	private Long bookingId;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private NotificationChannel channel;
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 20)
+	private NotificationChannel channel;
 
-    @Column(nullable = false, length = 20)
-    private String recipient;
+	@Column(nullable = false, length = 20)
+	private String recipient;
 
-    @Column(name = "message_body", nullable = false, columnDefinition = "text")
-    private String messageBody;
+	@Column(name = "message_body", nullable = false, columnDefinition = "text")
+	private String messageBody;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "delivery_type", nullable = false, length = 20)
-    private NotificationDeliveryType deliveryType;
+	@Enumerated(EnumType.STRING)
+	@Column(name = "delivery_type", nullable = false, length = 20)
+	private NotificationDeliveryType deliveryType;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    @Builder.Default
-    private NotificationStatus status = NotificationStatus.PENDING;
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 20)
+	@Builder.Default
+	private NotificationStatus status = NotificationStatus.PENDING;
 
-    @Column(name = "external_ref", length = 100)
-    private String externalRef;
+	@Column(name = "external_ref", length = 100)
+	private String externalRef;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private OffsetDateTime createdAt;
+	@Column(name = "created_at", nullable = false, updatable = false)
+	private OffsetDateTime createdAt;
 
-    @PrePersist
-    void onCreate() {
-        if (createdAt == null) createdAt = OffsetDateTime.now();
-    }
+	@PrePersist
+	void onCreate() {
+		if (createdAt == null)
+			createdAt = OffsetDateTime.now();
+	}
 }

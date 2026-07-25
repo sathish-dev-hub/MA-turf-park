@@ -135,7 +135,7 @@ export default function TurfCard({ turf }) {
 
               <div className="mt-6 flex flex-col sm:flex-row gap-3">
                 <button onClick={goBook} className="btn-neon flex-1">
-                  <CalendarCheck className="h-4 w-4" /> Book {turf.name}
+                  <CalendarCheck className="h-4 w-4" /> Book {turf.sport}
                 </button>
                 {turf.slug && (
                   <Link to={`/turf/${turf.slug}`} className="btn-outline flex-1">

@@ -20,6 +20,16 @@ app:
   cors:
     # Dev: allow any localhost port so Vite can fall back to 5174/5175/etc.
     allowed-origins: ${CORS_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+  security:
+    jwt:
+      # Dev-only fallback so `mvn spring-boot:run` works with zero setup.
+      # Never used in prod (application-prod.yml has no default; JWT_SECRET is required).
+      secret: ${JWT_SECRET:c2F0aGlzaC1zcG9ydHMtYXJlbmEtbWEtdHVyZi1wYXJrLWp3dC1zZWNyZXQtMjU2LWJpdC1rZXk=}
+  # Dev-only convenience default so a fresh clone has a working admin login.
+  # Never used in prod (application.yml base has no default; env vars are required).
+  admin:
+    default-mobile: ${APP_ADMIN_DEFAULT_MOBILE:9655042238}
+    default-password: ${APP_ADMIN_DEFAULT_PASSWORD:Admin@123}
 
 logging:
   level:

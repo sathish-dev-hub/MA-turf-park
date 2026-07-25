@@ -8,11 +8,11 @@ import java.util.Optional;
 
 public interface TurfRepository extends JpaRepository<Turf, Long> {
 
-    Optional<Turf> findBySlug(String slug);
+	Optional<Turf> findBySlug(String slug);
 
-    Optional<Turf> findBySlugAndActiveTrue(String slug);
+	Optional<Turf> findBySlugAndActiveTrue(String slug);
 
-    List<Turf> findByActiveTrueOrderBySortOrderAsc();
+	List<Turf> findByActiveTrueOrderBySortOrderAsc();
 
-    List<Turf> findAllByOrderBySortOrderAsc();
+	List<Turf> findAllByOrderBySortOrderAsc();
 }

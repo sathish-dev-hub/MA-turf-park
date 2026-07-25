@@ -7,5 +7,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ContactInquiryRepository extends JpaRepository<ContactInquiry, Long> {
 
-    Page<ContactInquiry> findAllByOrderByCreatedAtDesc(Pageable pageable);
+	Page<ContactInquiry> findAllByOrderByCreatedAtDesc(Pageable pageable);
 }

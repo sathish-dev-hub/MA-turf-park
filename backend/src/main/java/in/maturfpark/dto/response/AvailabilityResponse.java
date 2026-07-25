@@ -8,12 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 @Builder
-public record AvailabilityResponse(
-        String turfId,
-        LocalDate date,
-        List<String> bookedSlots,
-        Map<Integer, List<String>> availableStarts,
-        BigDecimal pricePerHour,
-        boolean weekend
-) {
+public record AvailabilityResponse(String turfId, LocalDate date, List<String> bookedSlots,
+		Map<String, String> blockedSlots, Map<Integer, List<String>> availableStarts, BigDecimal pricePerHour,
+		boolean weekend) {
 }

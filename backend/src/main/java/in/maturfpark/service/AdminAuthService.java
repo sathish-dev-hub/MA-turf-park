@@ -18,33 +18,26 @@ import java.time.OffsetDateTime;
 @RequiredArgsConstructor
 public class AdminAuthService {
 
-    private final AdminUserRepository adminUserRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtTokenProvider tokenProvider;
+	private final AdminUserRepository adminUserRepository;
+	private final PasswordEncoder passwordEncoder;
+	private final JwtTokenProvider tokenProvider;
 
-    @Transactional
-    public AdminLoginResponse login(AdminLoginRequest request) {
-        AdminUser admin = adminUserRepository.findByUsername(request.username())
-                .filter(AdminUser::getActive)
-                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Invalid username or password"));
+	@Transactional
+	public AdminLoginResponse login(AdminLoginRequest request) {
+		AdminUser admin = adminUserRepository.findByUsername(request.username()).filter(AdminUser::getActive)
+				.orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED, "Invalid username or password"));
 
-        if (!passwordEncoder.matches(request.password(), admin.getPasswordHash())) {
-            throw new ApiException(ErrorCode.UNAUTHORIZED, "Invalid username or password");
-        }
+		if (!passwordEncoder.matches(request.password(), admin.getPasswordHash())) {
+			throw new ApiException(ErrorCode.UNAUTHORIZED, "Invalid username or password");
+		}
 
-        admin.setLastLoginAt(OffsetDateTime.now());
+		admin.setLastLoginAt(OffsetDateTime.now());
 
-        String token = tokenProvider.generateToken(admin.getId(), admin.getUsername(), admin.getRole().name());
+		String token = tokenProvider.generateToken(admin.getId(), admin.getUsername(), admin.getRole().name());
 
-        return AdminLoginResponse.builder()
-                .accessToken(token)
-                .expiresIn(tokenProvider.expirationSeconds())
-                .user(AdminLoginResponse.AdminUserSummary.builder()
-                        .id(admin.getId())
-                        .username(admin.getUsername())
-                        .fullName(admin.getFullName())
-                        .role(admin.getRole().name())
-                        .build())
-                .build();
-    }
+		return AdminLoginResponse.builder().accessToken(token).expiresIn(tokenProvider.expirationSeconds())
+				.user(AdminLoginResponse.AdminUserSummary.builder().id(admin.getId()).username(admin.getUsername())
+						.fullName(admin.getFullName()).role(admin.getRole().name()).build())
+				.build();
+	}
 }

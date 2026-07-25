@@ -15,22 +15,22 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AdminSlotBlockController {
 
-    private final SlotBlockService slotBlockService;
+	private final SlotBlockService slotBlockService;
 
-    @GetMapping
-    public List<SlotBlockResponse> listBlocks() {
-        return slotBlockService.listActive();
-    }
+	@GetMapping
+	public List<SlotBlockResponse> listBlocks() {
+		return slotBlockService.listActive();
+	}
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public SlotBlockResponse createBlock(@Valid @RequestBody CreateSlotBlockRequest request) {
-        return slotBlockService.createBlock(request);
-    }
+	@PostMapping
+	@ResponseStatus(HttpStatus.CREATED)
+	public SlotBlockResponse createBlock(@Valid @RequestBody CreateSlotBlockRequest request) {
+		return slotBlockService.createBlock(request);
+	}
 
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void releaseBlock(@PathVariable Long id) {
-        slotBlockService.releaseBlock(id);
-    }
+	@DeleteMapping("/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void releaseBlock(@PathVariable Long id) {
+		slotBlockService.releaseBlock(id);
+	}
 }

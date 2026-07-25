@@ -12,10 +12,10 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AdminAuthController {
 
-    private final AdminAuthService adminAuthService;
+	private final AdminAuthService adminAuthService;
 
-    @PostMapping("/login")
-    public AdminLoginResponse login(@Valid @RequestBody AdminLoginRequest request) {
-        return adminAuthService.login(request);
-    }
+	@PostMapping("/login")
+	public AdminLoginResponse login(@Valid @RequestBody AdminLoginRequest request) {
+		return adminAuthService.login(request);
+	}
 }

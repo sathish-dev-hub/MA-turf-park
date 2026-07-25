@@ -26,27 +26,6 @@ export const SITE = {
     'https://www.google.com/maps?q=Aalampatti,+Madurai,+Tamil+Nadu+625019&output=embed',
 }
 
-export const TESTIMONIALS = [
-  {
-    name: 'Karthik R',
-    rating: 5,
-    quote:
-      'Best 7s football turf in Madurai. Flawless surface, bright floodlights and super easy WhatsApp booking.',
-  },
-  {
-    name: 'Surya M',
-    rating: 5,
-    quote:
-      'The box cricket arena is a blast — true bounce, solid nets and a great crowd. Our weekend go-to spot.',
-  },
-  {
-    name: 'Deepika V',
-    rating: 5,
-    quote:
-      'Clean facilities, ample parking and a friendly team. MA Turf Park feels premium end to end.',
-  },
-]
-
 export const GALLERY = [
   '/images/signboard-night.png',
   '/images/football-night.png',

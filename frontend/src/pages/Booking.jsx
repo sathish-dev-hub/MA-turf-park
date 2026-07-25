@@ -27,6 +27,7 @@ import { useToast } from '../context/ToastContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { ApiError } from '../lib/api.js'
 import { formatDate } from '../lib/whatsapp.js'
+import useActiveEvents from '../hooks/useActiveEvents.js'
 
 const todayISO = () => new Date().toISOString().slice(0, 10)
 const maxDateISO = () => {
@@ -40,6 +41,8 @@ export default function Booking() {
   const toast = useToast()
   const { user } = useAuth()
   const [params] = useSearchParams()
+  const { at: eventsAt } = useActiveEvents()
+  const bookingEvents = eventsAt('BOOKING_PAGE')
 
   const [form, setForm] = useState({
     name: user?.fullName || '',
@@ -118,6 +121,15 @@ export default function Booking() {
     () => availability?.availableStarts?.[String(form.hours)] || [],
     [availability, form.hours],
   )
+
+  // Map of blocked start-label -> reason (Maintenance, Rain, Tournament, ...).
+  const blockedSlots = useMemo(() => availability?.blockedSlots || {}, [availability])
+
+  // For today, slots whose start hour has already passed are read-only. Slot
+  // index i starts at (6 + i):00 (arena opens 6 AM). Re-evaluated on each render
+  // (availability polls every 30s, keeping this reasonably fresh).
+  const isToday = form.date === todayISO()
+  const currentHour = new Date().getHours()
 
   const candidateStarts = useMemo(
     () =>
@@ -230,6 +242,21 @@ export default function Booking() {
           subtitle="Pick your turf, choose how many hours you want, then select an available slot. We'll confirm instantly on WhatsApp."
         />
 
+        {bookingEvents.map((ev) => (
+          <div key={ev.id} className="mb-6 flex items-start gap-3 rounded-2xl border-l-4 border-sky-accent glass p-4">
+            <Trophy className="mt-0.5 h-5 w-5 shrink-0 text-royal-600 dark:text-sky-accent" />
+            <div className="flex-1">
+              <p className="text-sm font-semibold">
+                {ev.title} on {formatDate(ev.eventDate)}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Some slots may be unavailable around this event.</p>
+            </div>
+            <Link to={`/events/${ev.id}`} className="shrink-0 text-xs font-semibold text-royal-600 hover:underline dark:text-sky-accent">
+              View Event
+            </Link>
+          </div>
+        ))}
+
         <div className="grid lg:grid-cols-5 gap-8">
           {/* Form */}
           <form
@@ -310,12 +337,15 @@ export default function Booking() {
                 <label className="flex items-center gap-2 text-sm font-medium">
                   <Clock className="h-4 w-4 text-royal-500" /> Available {form.hours}-hour slots
                 </label>
-                <div className="flex items-center gap-4 text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded bg-royal-500" /> Available
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded border border-slate-300 dark:border-white/20 bg-transparent" /> Booked
+                    <span className="h-2.5 w-2.5 rounded bg-red-400" /> Booked
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded bg-slate-400" /> Blocked
                   </span>
                 </div>
               </div>
@@ -346,19 +376,41 @@ export default function Booking() {
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
                 {candidateStarts.map((slot) => {
                   const active = form.time === slot
-                  const available = validStarts.includes(slot)
+                  const startIdx = TIME_SLOTS.indexOf(slot)
+                  const isPast = isToday && 6 + startIdx <= currentHour
+                  const backendAvailable = validStarts.includes(slot)
+                  const rangeLabels = TIME_SLOTS.slice(startIdx, startIdx + form.hours)
+                  const blockedLabel = rangeLabels.find((l) => blockedSlots[l])
+                  const available = backendAvailable && !isPast
+                  const isBlocked = !isPast && !backendAvailable && !!blockedLabel
+                  const isBooked = !isPast && !backendAvailable && !isBlocked
+                  const onSlotClick = () => {
+                    if (available) {
+                      update('time', slot)
+                    } else if (isPast) {
+                      toast.info('This time has already passed. Please pick a later slot.')
+                    } else if (isBlocked) {
+                      toast.info(`This slot is unavailable due to ${blockedSlots[blockedLabel]}.`)
+                    } else {
+                      toast.info('This slot is already booked. Please pick another.')
+                    }
+                  }
                   return (
                     <button
                       type="button"
                       key={slot}
-                      disabled={!available}
-                      onClick={() => update('time', slot)}
+                      aria-disabled={!available}
+                      onClick={onSlotClick}
                       className={`min-h-[46px] rounded-xl border px-2 py-3 text-xs font-semibold transition-all ${
-                        !available
-                          ? 'cursor-not-allowed border-slate-200 dark:border-white/10 bg-slate-100/60 dark:bg-white/5 text-slate-400 line-through'
-                          : active
-                            ? 'border-transparent bg-gradient-to-r from-royal-600 to-sky-accent text-white shadow-neon'
-                            : 'border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/5 hover:border-royal-400 active:scale-[0.98]'
+                        isPast
+                          ? 'cursor-not-allowed border-slate-200 bg-slate-100/60 text-slate-400 line-through dark:border-white/10 dark:bg-white/5'
+                          : isBooked
+                            ? 'cursor-not-allowed border-red-300/60 bg-red-500/10 text-red-500/80 line-through dark:border-red-500/20'
+                            : isBlocked
+                              ? 'cursor-not-allowed border-slate-300/60 bg-slate-400/15 text-slate-400 dark:border-white/10'
+                              : active
+                                ? 'border-transparent bg-gradient-to-r from-royal-600 to-sky-accent text-white shadow-neon'
+                                : 'border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/5 hover:border-royal-400 active:scale-[0.98]'
                       }`}
                     >
                       {slotRangeLabel(slot, form.hours)}
@@ -495,10 +547,10 @@ export default function Booking() {
                 rel="noopener noreferrer"
                 className="btn-neon flex-1"
               >
-                <MessageCircle className="h-4 w-4" /> Re-open WhatsApp
+                <MessageCircle className="h-4 w-4" /> WhatsApp
               </a>
-              <Link to="/admin" className="btn-outline flex-1">
-                Dashboard <ArrowRight className="h-4 w-4" />
+              <Link to="/dashboard" className="btn-outline flex-1">
+                My Dashboard <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
             <button

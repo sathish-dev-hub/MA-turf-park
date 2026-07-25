@@ -74,6 +74,16 @@ export function AuthProvider({ children }) {
     persistSession(null, null)
   }, [])
 
+  // Merge fresh profile fields (name/mobile/photo) into the stored session so
+  // the navbar avatar and other UI stay in sync after an edit.
+  const updateUser = useCallback((partial) => {
+    setUser((prev) => {
+      const next = { ...(prev || {}), ...partial }
+      persistSession(readStored(TOKEN_KEY), next)
+      return next
+    })
+  }, [])
+
   const value = {
     token,
     user,
@@ -85,6 +95,7 @@ export function AuthProvider({ children }) {
     forgotPassword,
     resetPassword,
     logout,
+    updateUser,
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

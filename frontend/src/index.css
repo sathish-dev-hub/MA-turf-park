@@ -80,9 +80,27 @@ body {
   }
 }
 
+/* Native <select> dropdown popups can't be fully Tailwind-styled, so set the
+   option colors explicitly per theme to stay consistent with dark/light mode. */
+select option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+.dark select option {
+  background-color: #0a1f14;
+  color: #e2e8f0;
+}
+
 @layer utilities {
   .text-gradient {
     @apply bg-gradient-to-r from-royal-600 via-royal-500 to-sky-accent bg-clip-text text-transparent;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
   .page-enter {
     /* No `forwards` fill-mode: keeping the animation "in effect" would leave

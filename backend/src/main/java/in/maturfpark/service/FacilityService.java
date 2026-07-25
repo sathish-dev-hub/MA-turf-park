@@ -12,12 +12,11 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FacilityService {
 
-    private final FacilityRepository facilityRepository;
+	private final FacilityRepository facilityRepository;
 
-    @Transactional(readOnly = true)
-    public List<FacilityResponse> listActive() {
-        return facilityRepository.findByActiveTrueOrderBySortOrderAsc().stream()
-                .map(f -> new FacilityResponse(f.getId(), f.getName(), f.getDescription(), f.getIconKey()))
-                .toList();
-    }
+	@Transactional(readOnly = true)
+	public List<FacilityResponse> listActive() {
+		return facilityRepository.findByActiveTrueOrderBySortOrderAsc().stream()
+				.map(f -> new FacilityResponse(f.getId(), f.getName(), f.getDescription(), f.getIconKey())).toList();
+	}
 }

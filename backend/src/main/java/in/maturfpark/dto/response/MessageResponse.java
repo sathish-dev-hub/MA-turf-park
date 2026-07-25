@@ -4,7 +4,5 @@ import lombok.Builder;
 
 /** Simple acknowledgement payload (e.g. password reset succeeded). */
 @Builder
-public record MessageResponse(
-        String message
-) {
+public record MessageResponse(String message) {
 }

@@ -16,16 +16,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ConfigController {
 
-    private final ConfigService configService;
-    private final FacilityService facilityService;
+	private final ConfigService configService;
+	private final FacilityService facilityService;
 
-    @GetMapping("/config/slots")
-    public ArenaConfigResponse getConfig() {
-        return configService.getConfig();
-    }
+	@GetMapping("/config/slots")
+	public ArenaConfigResponse getConfig() {
+		return configService.getConfig();
+	}
 
-    @GetMapping("/facilities")
-    public List<FacilityResponse> getFacilities() {
-        return facilityService.listActive();
-    }
+	@GetMapping("/facilities")
+	public List<FacilityResponse> getFacilities() {
+		return facilityService.listActive();
+	}
 }

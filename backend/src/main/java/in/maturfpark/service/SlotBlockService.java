@@ -1,10 +1,8 @@
 package in.maturfpark.service;
 
 import in.maturfpark.domain.entity.SlotBlock;
-import in.maturfpark.domain.entity.SlotReservation;
 import in.maturfpark.domain.entity.Turf;
 import in.maturfpark.domain.enums.ReservationSourceType;
-import in.maturfpark.domain.enums.ReservationStatus;
 import in.maturfpark.domain.repository.SlotBlockRepository;
 import in.maturfpark.domain.repository.SlotReservationRepository;
 import in.maturfpark.domain.repository.TurfRepository;
@@ -15,7 +13,6 @@ import in.maturfpark.exception.ErrorCode;
 import in.maturfpark.security.SecurityUtil;
 import in.maturfpark.util.SlotTimeUtil;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +26,7 @@ public class SlotBlockService {
 
     private final SlotBlockRepository slotBlockRepository;
     private final SlotReservationRepository slotReservationRepository;
+    private final SlotReservationCoordinator slotReservationCoordinator;
     private final TurfRepository turfRepository;
     private final TurfService turfService;
     private final AvailabilityService availabilityService;
@@ -48,6 +46,7 @@ public class SlotBlockService {
                 .startSlotIndex((short) startIndex)
                 .durationHours((short) hours)
                 .reason(request.reason())
+                .customReason(request.customReason())
                 .notes(request.notes())
                 .createdBy(SecurityUtil.currentAdminId())
                 .active(true)
@@ -83,23 +82,9 @@ public class SlotBlockService {
     }
 
     private void persistReservations(Long turfId, SlotBlock block, int startIndex, int hours) {
-        List<SlotReservation> reservations = SlotTimeUtil.occupiedIndices(startIndex, hours).stream()
-                .map(index -> SlotReservation.builder()
-                        .turfId(turfId)
-                        .slotDate(block.getBlockDate())
-                        .slotIndex(index.shortValue())
-                        .sourceType(ReservationSourceType.MANUAL_BLOCK)
-                        .sourceId(block.getId())
-                        .status(ReservationStatus.ACTIVE)
-                        .build())
-                .toList();
-        try {
-            slotReservationRepository.saveAll(reservations);
-            slotReservationRepository.flush();
-        } catch (DataIntegrityViolationException ex) {
-            throw new ApiException(ErrorCode.SLOT_UNAVAILABLE,
-                    "One or more slots are already reserved and cannot be blocked.");
-        }
+        slotReservationCoordinator.reserve(turfId, block.getBlockDate(), startIndex, hours,
+                ReservationSourceType.MANUAL_BLOCK, block.getId(),
+                "One or more slots are already reserved and cannot be blocked.");
     }
 
     private SlotBlockResponse toResponse(SlotBlock block, String turfSlug) {
@@ -111,6 +96,7 @@ public class SlotBlockService {
                 .hours(block.getDurationHours())
                 .timeRange(SlotTimeUtil.rangeLabel(block.getStartSlotIndex(), block.getDurationHours()))
                 .reason(block.getReason())
+                .customReason(block.getCustomReason())
                 .notes(block.getNotes())
                 .active(block.getActive())
                 .createdBy(block.getCreatedBy())

@@ -12,66 +12,47 @@ import java.util.List;
 
 public final class BookingMapper {
 
-    private BookingMapper() {
-    }
+	private BookingMapper() {
+	}
 
-    public static BookingResponse toPublicResponse(Booking booking, Turf turf, String whatsappUrl) {
-        return BookingResponse.builder()
-                .id(booking.getBookingCode())
-                .name(booking.getCustomerName())
-                .mobile(booking.getCustomerMobile())
-                .turfId(turf.getSlug())
-                .date(booking.getBookingDate())
-                .time(SlotTimeUtil.startLabel(booking.getStartSlotIndex()))
-                .hours(booking.getDurationHours())
-                .status(capitalize(booking.getStatus().name()))
-                .paymentStatus(capitalize(booking.getPaymentStatus().name()))
-                .hourlyRate(booking.getHourlyRate())
-                .totalAmount(booking.getTotalAmount())
-                .notes(booking.getNotes())
-                .createdAt(booking.getCreatedAt())
-                .whatsappUrl(whatsappUrl)
-                .build();
-    }
+	public static BookingResponse toPublicResponse(Booking booking, Turf turf, String whatsappUrl) {
+		return toPublicResponse(booking, turf, whatsappUrl, null);
+	}
 
-    public static AdminBookingResponse toAdminResponse(Booking booking, Turf turf,
-                                                       List<BookingStatusHistory> history) {
-        List<BookingStatusHistoryResponse> historyResponses = history.stream()
-                .map(BookingMapper::toHistoryResponse)
-                .toList();
-        return AdminBookingResponse.builder()
-                .id(booking.getId())
-                .bookingCode(booking.getBookingCode())
-                .turfId(turf != null ? turf.getSlug() : null)
-                .turfName(turf != null ? turf.getName() : null)
-                .customerName(booking.getCustomerName())
-                .customerMobile(booking.getCustomerMobile())
-                .date(booking.getBookingDate())
-                .time(SlotTimeUtil.startLabel(booking.getStartSlotIndex()))
-                .hours(booking.getDurationHours())
-                .status(booking.getStatus().name())
-                .paymentStatus(booking.getPaymentStatus().name())
-                .hourlyRate(booking.getHourlyRate())
-                .totalAmount(booking.getTotalAmount())
-                .source(booking.getSource().name())
-                .notes(booking.getNotes())
-                .createdAt(booking.getCreatedAt())
-                .history(historyResponses)
-                .build();
-    }
+	public static BookingResponse toPublicResponse(Booking booking, Turf turf, String whatsappUrl, String adminComment) {
+		return BookingResponse.builder().id(booking.getBookingCode()).name(booking.getCustomerName())
+				.mobile(booking.getCustomerMobile()).turfId(turf != null ? turf.getSlug() : null)
+				.date(booking.getBookingDate())
+				.time(SlotTimeUtil.startLabel(booking.getStartSlotIndex())).hours(booking.getDurationHours())
+				.status(capitalize(booking.getStatus().name()))
+				.paymentStatus(capitalize(booking.getPaymentStatus().name())).hourlyRate(booking.getHourlyRate())
+				.totalAmount(booking.getTotalAmount()).notes(booking.getNotes()).adminComment(adminComment)
+				.createdAt(booking.getCreatedAt()).whatsappUrl(whatsappUrl).build();
+	}
 
-    private static BookingStatusHistoryResponse toHistoryResponse(BookingStatusHistory h) {
-        return BookingStatusHistoryResponse.builder()
-                .fromStatus(h.getFromStatus() != null ? h.getFromStatus().name() : null)
-                .toStatus(h.getToStatus().name())
-                .changedBy(h.getChangedBy())
-                .changedAt(h.getChangedAt())
-                .reason(h.getReason())
-                .build();
-    }
+	public static AdminBookingResponse toAdminResponse(Booking booking, Turf turf, List<BookingStatusHistory> history) {
+		List<BookingStatusHistoryResponse> historyResponses = history.stream().map(BookingMapper::toHistoryResponse)
+				.toList();
+		return AdminBookingResponse.builder().id(booking.getId()).bookingCode(booking.getBookingCode())
+				.turfId(turf != null ? turf.getSlug() : null).turfName(turf != null ? turf.getName() : null)
+				.customerName(booking.getCustomerName()).customerMobile(booking.getCustomerMobile())
+				.date(booking.getBookingDate()).time(SlotTimeUtil.startLabel(booking.getStartSlotIndex()))
+				.hours(booking.getDurationHours()).status(booking.getStatus().name())
+				.paymentStatus(booking.getPaymentStatus().name()).hourlyRate(booking.getHourlyRate())
+				.totalAmount(booking.getTotalAmount()).source(booking.getSource().name()).notes(booking.getNotes())
+				.createdAt(booking.getCreatedAt()).history(historyResponses).build();
+	}
 
-    private static String capitalize(String value) {
-        if (value == null || value.isEmpty()) return value;
-        return value.charAt(0) + value.substring(1).toLowerCase();
-    }
+	private static BookingStatusHistoryResponse toHistoryResponse(BookingStatusHistory h) {
+		return BookingStatusHistoryResponse.builder()
+				.fromStatus(h.getFromStatus() != null ? h.getFromStatus().name() : null)
+				.toStatus(h.getToStatus().name()).changedBy(h.getChangedBy()).changedAt(h.getChangedAt())
+				.reason(h.getReason()).build();
+	}
+
+	private static String capitalize(String value) {
+		if (value == null || value.isEmpty())
+			return value;
+		return value.charAt(0) + value.substring(1).toLowerCase();
+	}
 }

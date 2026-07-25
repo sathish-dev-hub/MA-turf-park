@@ -65,23 +65,24 @@ export function isWeekend(dateISO) {
 // Price for a given date (same rate for every turf).
 export const priceForDate = (dateISO) => (isWeekend(dateISO) ? PRICE_WEEKEND : PRICE_WEEKDAY)
 
+// The website features exactly two sports: Football and Cricket.
 export const turfs = [
   {
     id: 'football-5s',
     slug: 'football-5s',
-    name: 'Football 5s Arena',
+    name: 'Football GOATs',
     sport: 'Football',
-    tagline: '5-a-side high-energy pitch',
+    tagline: 'Floodlit football arena',
     price: PRICE_WEEKDAY,
     priceWeekday: PRICE_WEEKDAY,
     priceWeekend: PRICE_WEEKEND,
     rating: 4.8,
     reviews: 214,
-    capacity: '10 players',
+    capacity: '10-14 players',
     size: '30m x 20m',
     surface: 'FIFA-grade artificial turf',
     description:
-      'Our flagship 5-a-side pitch built for fast-paced, technical football. Premium shock-pad turf, professional flood lights and crisp white markings make it the perfect arena for evening matches and weekend leagues.',
+      'Our flagship football arena built for fast-paced, technical matches. Premium shock-pad turf, professional flood lights and crisp white markings make it the perfect ground for evening games and weekend leagues.',
     hero: '/images/football-night.png',
     gallery: [
       '/images/football-night.png',
@@ -93,35 +94,9 @@ export const turfs = [
     accent: 'from-emerald-500/30 to-emerald-900/10',
   },
   {
-    id: 'football-7s',
-    slug: 'football-7s',
-    name: 'Football 7s Arena',
-    sport: 'Football',
-    tagline: '7-a-side full tactical pitch',
-    price: PRICE_WEEKDAY,
-    priceWeekday: PRICE_WEEKDAY,
-    priceWeekend: PRICE_WEEKEND,
-    rating: 4.9,
-    reviews: 168,
-    capacity: '14 players',
-    size: '45m x 30m',
-    surface: 'Pro-roll 50mm turf',
-    description:
-      'A larger 7-a-side battleground for tournament-grade matches. Extra width and length let you play a proper tactical game with full-size goals, dugouts and stadium-style flood lighting.',
-    hero: '/images/football-day.png',
-    gallery: [
-      '/images/football-day.png',
-      '/images/football-night.png',
-      '/images/arena-day.png',
-      '/images/seating-area.png',
-    ],
-    highlights: ['Full-size goals', 'Stadium lights', 'Dugout seating', 'Tournament ready'],
-    accent: 'from-teal-500/30 to-emerald-900/10',
-  },
-  {
     id: 'cricket-box',
     slug: 'cricket-box',
-    name: 'Cricket Box Arena',
+    name: 'Cricket Legends',
     sport: 'Cricket',
     tagline: 'Enclosed box cricket turf',
     price: PRICE_WEEKDAY,
@@ -152,6 +127,5 @@ export const getTurfById = (id) => turfs.find((t) => t.id === id)
 // Some slots are pre-marked as booked for demo realism (per turf).
 export const BOOKED_DEMO_SLOTS = {
   'football-5s': ['07:00 AM', '06:00 PM', '08:00 PM'],
-  'football-7s': ['09:00 AM', '07:00 PM'],
   'cricket-box': ['10:00 AM', '05:00 PM', '09:00 PM'],
 }

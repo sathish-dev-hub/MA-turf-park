@@ -12,10 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class AdminDashboardController {
 
-    private final DashboardService dashboardService;
+	private final DashboardService dashboardService;
 
-    @GetMapping("/stats")
-    public DashboardStatsResponse getStats() {
-        return dashboardService.getStats();
-    }
+	@GetMapping("/stats")
+	public DashboardStatsResponse getStats() {
+		return dashboardService.getStats();
+	}
 }

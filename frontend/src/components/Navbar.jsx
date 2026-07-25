@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import ThemeToggle from './ThemeToggle.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import { mediaUrl } from '../lib/api.js'
 
 // Public links shown to every role. Admin has its own separate area (/admin)
 // and is intentionally NOT surfaced here.
@@ -66,6 +67,7 @@ export default function Navbar() {
   }, [])
 
   const initial = (user?.fullName || 'U').charAt(0).toUpperCase()
+  const avatarUrl = user?.profileImageId ? mediaUrl(user.profileImageId) : null
 
   const handleLogout = () => {
     logout()
@@ -140,9 +142,13 @@ export default function Navbar() {
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
               >
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-royal-600 to-sky-accent text-white font-bold shadow-neon">
-                  {initial}
-                </span>
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt={user?.fullName || 'Profile'} className="h-9 w-9 rounded-full object-cover ring-2 ring-royal-500/40" />
+                ) : (
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-royal-600 to-sky-accent text-white font-bold shadow-neon">
+                    {initial}
+                  </span>
+                )}
                 <ChevronDown className={`h-4 w-4 text-slate-400 transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
               </button>
 

@@ -7,11 +7,7 @@ import jakarta.validation.constraints.Pattern;
 
 public record ResendOtpRequest(
 
-        @NotBlank(message = "mobile is required")
-        @Pattern(regexp = "^[6-9]\\d{9}$", message = "mobile must be a valid 10-digit Indian number")
-        String mobile,
+		@NotBlank(message = "mobile is required") @Pattern(regexp = "^[6-9]\\d{9}$", message = "mobile must be a valid 10-digit Indian number") String mobile,
 
-        @NotNull(message = "purpose is required (REGISTRATION or PASSWORD_RESET)")
-        OtpPurpose purpose
-) {
+		@NotNull(message = "purpose is required (REGISTRATION or PASSWORD_RESET)") OtpPurpose purpose) {
 }

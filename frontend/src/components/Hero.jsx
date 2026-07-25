@@ -3,21 +3,23 @@ import { Link } from 'react-router-dom'
 import { CalendarCheck, ArrowRight } from 'lucide-react'
 import { HERO_SLIDES } from '../data/site'
 
-export default function Hero() {
+export default function Hero({ bannerImage }) {
   const [active, setActive] = useState(0)
 
+  // A published HOME_HERO event banner replaces the default slideshow; it is
+  // restored automatically once the event expires (backend stops returning it).
+  const slides = bannerImage ? [bannerImage] : HERO_SLIDES
+
   useEffect(() => {
-    const timer = setInterval(
-      () => setActive((prev) => (prev + 1) % HERO_SLIDES.length),
-      4000,
-    )
+    if (slides.length <= 1) return undefined
+    const timer = setInterval(() => setActive((prev) => (prev + 1) % slides.length), 4000)
     return () => clearInterval(timer)
-  }, [])
+  }, [slides.length])
 
   return (
     <section className="relative h-[76vh] min-h-[420px] lg:h-[calc(100vh-2.5rem)] w-full overflow-hidden">
       {/* Background slider */}
-      {HERO_SLIDES.map((src, i) => (
+      {slides.map((src, i) => (
         <div
           key={src + i}
           className={`absolute inset-0 transition-opacity duration-[1500ms] ease-in-out ${
@@ -84,7 +86,7 @@ export default function Hero() {
 
       {/* Slider dots */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex gap-2">
-        {HERO_SLIDES.map((_, i) => (
+        {slides.length > 1 && slides.map((_, i) => (
           <button
             key={i}
             onClick={() => setActive(i)}

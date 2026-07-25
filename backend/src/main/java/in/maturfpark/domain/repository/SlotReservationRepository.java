@@ -13,17 +13,15 @@ import java.util.List;
 
 public interface SlotReservationRepository extends JpaRepository<SlotReservation, Long> {
 
-    List<SlotReservation> findByTurfIdAndSlotDateAndStatus(
-            Long turfId, LocalDate slotDate, ReservationStatus status);
+	List<SlotReservation> findByTurfIdAndSlotDateAndStatus(Long turfId, LocalDate slotDate, ReservationStatus status);
 
-    @Modifying
-    @Query("""
-            UPDATE SlotReservation r
-            SET r.status = in.maturfpark.domain.enums.ReservationStatus.RELEASED
-            WHERE r.sourceType = :sourceType
-              AND r.sourceId = :sourceId
-              AND r.status = in.maturfpark.domain.enums.ReservationStatus.ACTIVE
-            """)
-    int releaseBySource(@Param("sourceType") ReservationSourceType sourceType,
-                        @Param("sourceId") Long sourceId);
+	@Modifying
+	@Query("""
+			UPDATE SlotReservation r
+			SET r.status = in.maturfpark.domain.enums.ReservationStatus.RELEASED
+			WHERE r.sourceType = :sourceType
+			  AND r.sourceId = :sourceId
+			  AND r.status = in.maturfpark.domain.enums.ReservationStatus.ACTIVE
+			""")
+	int releaseBySource(@Param("sourceType") ReservationSourceType sourceType, @Param("sourceId") Long sourceId);
 }

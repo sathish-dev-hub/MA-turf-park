@@ -6,10 +6,7 @@ import jakarta.validation.constraints.Size;
 
 public record UpdateBookingStatusRequest(
 
-        @NotNull(message = "status is required")
-        BookingStatus status,
+		@NotNull(message = "status is required") BookingStatus status,
 
-        @Size(max = 200, message = "reason must be at most 200 characters")
-        String reason
-) {
+		@Size(max = 200, message = "reason must be at most 200 characters") String reason) {
 }

@@ -7,5 +7,7 @@ import java.util.List;
 
 public interface BookingStatusHistoryRepository extends JpaRepository<BookingStatusHistory, Long> {
 
-    List<BookingStatusHistory> findByBookingIdOrderByChangedAtAsc(Long bookingId);
+	List<BookingStatusHistory> findByBookingIdOrderByChangedAtAsc(Long bookingId);
+
+	java.util.Optional<BookingStatusHistory> findTopByBookingIdOrderByChangedAtDesc(Long bookingId);
 }

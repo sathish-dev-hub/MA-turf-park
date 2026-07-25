@@ -1,0 +1,42 @@
+# Test profile. The datasource is supplied at runtime by the Testcontainers
+# PostgreSQL container via @ServiceConnection (see AbstractPostgresIntegrationTest),
+# so no url/username/password is declared here.
+#
+# The base application.yml leaves app.security.jwt.secret blank (JwtProperties is
+# @NotBlank and fails startup if empty), so the test profile MUST provide one.
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+
+app:
+  cors:
+    allowed-origins: http://localhost:5173
+  # Blank admin seed on purpose: integration tests create admins explicitly.
+  admin:
+    default-mobile:
+    default-password:
+  security:
+    jwt:
+      # Base64 of a 32-byte key ("0123456789abcdef0123456789abcdef") — valid for HS256.
+      secret: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      expiration-seconds: 3600
+      issuer: maturfpark
+  otp:
+    length: 6
+    ttl-seconds: 300
+    max-attempts: 3
+    resend-cooldown-seconds: 60
+  whatsapp:
+    enabled: false
+
+logging:
+  level:
+    in.maturfpark: WARN
+    org.flywaydb: WARN
+    org.testcontainers: WARN
+    org.hibernate.SQL: WARN

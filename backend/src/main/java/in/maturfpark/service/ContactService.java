@@ -15,39 +15,27 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class ContactService {
 
-    private final ContactInquiryRepository contactInquiryRepository;
+	private final ContactInquiryRepository contactInquiryRepository;
 
-    @Transactional
-    public ContactInquiryResponse submit(ContactInquiryRequest request) {
-        ContactInquiry inquiry = ContactInquiry.builder()
-                .name(request.name())
-                .mobile(emptyToNull(request.mobile()))
-                .email(emptyToNull(request.email()))
-                .message(request.message())
-                .status(InquiryStatus.NEW)
-                .build();
-        return toResponse(contactInquiryRepository.save(inquiry));
-    }
+	@Transactional
+	public ContactInquiryResponse submit(ContactInquiryRequest request) {
+		ContactInquiry inquiry = ContactInquiry.builder().name(request.name()).mobile(emptyToNull(request.mobile()))
+				.email(emptyToNull(request.email())).message(request.message()).status(InquiryStatus.NEW).build();
+		return toResponse(contactInquiryRepository.save(inquiry));
+	}
 
-    @Transactional(readOnly = true)
-    public Page<ContactInquiryResponse> list(Pageable pageable) {
-        return contactInquiryRepository.findAllByOrderByCreatedAtDesc(pageable)
-                .map(this::toResponse);
-    }
+	@Transactional(readOnly = true)
+	public Page<ContactInquiryResponse> list(Pageable pageable) {
+		return contactInquiryRepository.findAllByOrderByCreatedAtDesc(pageable).map(this::toResponse);
+	}
 
-    private ContactInquiryResponse toResponse(ContactInquiry inquiry) {
-        return ContactInquiryResponse.builder()
-                .id(inquiry.getId())
-                .name(inquiry.getName())
-                .mobile(inquiry.getMobile())
-                .email(inquiry.getEmail())
-                .message(inquiry.getMessage())
-                .status(inquiry.getStatus().name())
-                .createdAt(inquiry.getCreatedAt())
-                .build();
-    }
+	private ContactInquiryResponse toResponse(ContactInquiry inquiry) {
+		return ContactInquiryResponse.builder().id(inquiry.getId()).name(inquiry.getName()).mobile(inquiry.getMobile())
+				.email(inquiry.getEmail()).message(inquiry.getMessage()).status(inquiry.getStatus().name())
+				.createdAt(inquiry.getCreatedAt()).build();
+	}
 
-    private String emptyToNull(String value) {
-        return (value == null || value.isBlank()) ? null : value;
-    }
+	private String emptyToNull(String value) {
+		return (value == null || value.isBlank()) ? null : value;
+	}
 }

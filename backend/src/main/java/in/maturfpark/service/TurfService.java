@@ -19,44 +19,39 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TurfService {
 
-    private final TurfRepository turfRepository;
-    private final TurfImageRepository turfImageRepository;
-    private final PricingService pricingService;
+	private final TurfRepository turfRepository;
+	private final TurfImageRepository turfImageRepository;
+	private final PricingService pricingService;
 
-    @Transactional(readOnly = true)
-    public List<TurfResponse> listActive() {
-        return turfRepository.findByActiveTrueOrderBySortOrderAsc().stream()
-                .map(this::toResponse)
-                .toList();
-    }
+	@Transactional(readOnly = true)
+	public List<TurfResponse> listActive() {
+		return turfRepository.findByActiveTrueOrderBySortOrderAsc().stream().map(this::toResponse).toList();
+	}
 
-    @Transactional(readOnly = true)
-    public List<TurfResponse> listAll() {
-        return turfRepository.findAllByOrderBySortOrderAsc().stream()
-                .map(this::toResponse)
-                .toList();
-    }
+	@Transactional(readOnly = true)
+	public List<TurfResponse> listAll() {
+		return turfRepository.findAllByOrderBySortOrderAsc().stream().map(this::toResponse).toList();
+	}
 
-    @Transactional(readOnly = true)
-    public TurfResponse getBySlug(String slug) {
-        Turf turf = turfRepository.findBySlugAndActiveTrue(slug)
-                .orElseThrow(() -> new ApiException(ErrorCode.TURF_NOT_FOUND, "Turf not found: " + slug));
-        return toResponse(turf);
-    }
+	@Transactional(readOnly = true)
+	public TurfResponse getBySlug(String slug) {
+		Turf turf = turfRepository.findBySlugAndActiveTrue(slug)
+				.orElseThrow(() -> new ApiException(ErrorCode.TURF_NOT_FOUND, "Turf not found: " + slug));
+		return toResponse(turf);
+	}
 
-    /** Resolves an active turf entity by slug (used by booking/availability flows). */
-    @Transactional(readOnly = true)
-    public Turf requireActiveTurf(String slug) {
-        return turfRepository.findBySlugAndActiveTrue(slug)
-                .orElseThrow(() -> new ApiException(ErrorCode.TURF_NOT_FOUND, "Turf not found: " + slug));
-    }
+	/**
+	 * Resolves an active turf entity by slug (used by booking/availability flows).
+	 */
+	@Transactional(readOnly = true)
+	public Turf requireActiveTurf(String slug) {
+		return turfRepository.findBySlugAndActiveTrue(slug)
+				.orElseThrow(() -> new ApiException(ErrorCode.TURF_NOT_FOUND, "Turf not found: " + slug));
+	}
 
-    private TurfResponse toResponse(Turf turf) {
-        List<TurfImage> images = turfImageRepository.findByTurfIdOrderBySortOrderAsc(turf.getId());
-        return TurfMapper.toResponse(
-                turf,
-                images,
-                pricingService.rateForType(turf.getId(), PricingRuleType.WEEKDAY),
-                pricingService.rateForType(turf.getId(), PricingRuleType.WEEKEND));
-    }
+	private TurfResponse toResponse(Turf turf) {
+		List<TurfImage> images = turfImageRepository.findByTurfIdOrderBySortOrderAsc(turf.getId());
+		return TurfMapper.toResponse(turf, images, pricingService.rateForType(turf.getId(), PricingRuleType.WEEKDAY),
+				pricingService.rateForType(turf.getId(), PricingRuleType.WEEKEND));
+	}
 }

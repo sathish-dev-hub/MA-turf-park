@@ -14,16 +14,16 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class BookingController {
 
-    private final BookingService bookingService;
+	private final BookingService bookingService;
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public BookingResponse createBooking(@Valid @RequestBody CreateBookingRequest request) {
-        return bookingService.createBooking(request, BookingSource.WEB);
-    }
+	@PostMapping
+	@ResponseStatus(HttpStatus.CREATED)
+	public BookingResponse createBooking(@Valid @RequestBody CreateBookingRequest request) {
+		return bookingService.createBooking(request, BookingSource.WEB);
+	}
 
-    @GetMapping("/{bookingCode}")
-    public BookingResponse getBooking(@PathVariable String bookingCode) {
-        return bookingService.getByCode(bookingCode);
-    }
+	@GetMapping("/{bookingCode}")
+	public BookingResponse getBooking(@PathVariable String bookingCode) {
+		return bookingService.getByCode(bookingCode);
+	}
 }

@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface SlotBlockRepository extends JpaRepository<SlotBlock, Long> {
 
-    List<SlotBlock> findByActiveTrueOrderByBlockDateDescIdDesc();
+	List<SlotBlock> findByActiveTrueOrderByBlockDateDescIdDesc();
 
-    List<SlotBlock> findByTurfIdAndBlockDateAndActiveTrue(Long turfId, LocalDate blockDate);
+	List<SlotBlock> findByTurfIdAndBlockDateAndActiveTrue(Long turfId, LocalDate blockDate);
 }

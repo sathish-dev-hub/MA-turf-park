@@ -30,7 +30,7 @@ services:
       DB_USERNAME: ${DB_USERNAME:-maturfpark}
       DB_PASSWORD: ${DB_PASSWORD:-maturfpark}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8081}
-      JWT_SECRET: ${JWT_SECRET:-c2F0aGlzaC1zcG9ydHMtYXJlbmEtbWEtdHVyZi1wYXJrLWp3dC1zZWNyZXQtMjU2LWJpdC1rZXk=}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the environment before running the prod compose stack}
     ports:
       - "8080:8080"
 

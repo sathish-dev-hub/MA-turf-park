@@ -12,24 +12,24 @@ import lombok.*;
 @Builder
 public class Facility {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @Column(nullable = false, length = 80)
-    private String name;
+	@Column(nullable = false, length = 80)
+	private String name;
 
-    @Column(length = 200)
-    private String description;
+	@Column(length = 200)
+	private String description;
 
-    @Column(name = "icon_key", length = 40)
-    private String iconKey;
+	@Column(name = "icon_key", length = 40)
+	private String iconKey;
 
-    @Column(name = "sort_order", nullable = false)
-    @Builder.Default
-    private Integer sortOrder = 0;
+	@Column(name = "sort_order", nullable = false)
+	@Builder.Default
+	private Integer sortOrder = 0;
 
-    @Column(nullable = false)
-    @Builder.Default
-    private Boolean active = true;
+	@Column(nullable = false)
+	@Builder.Default
+	private Boolean active = true;
 }

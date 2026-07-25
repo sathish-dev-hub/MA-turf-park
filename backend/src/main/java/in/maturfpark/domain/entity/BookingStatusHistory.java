@@ -15,32 +15,33 @@ import java.time.OffsetDateTime;
 @Builder
 public class BookingStatusHistory {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @Column(name = "booking_id", nullable = false)
-    private Long bookingId;
+	@Column(name = "booking_id", nullable = false)
+	private Long bookingId;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "from_status", length = 20)
-    private BookingStatus fromStatus;
+	@Enumerated(EnumType.STRING)
+	@Column(name = "from_status", length = 20)
+	private BookingStatus fromStatus;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "to_status", nullable = false, length = 20)
-    private BookingStatus toStatus;
+	@Enumerated(EnumType.STRING)
+	@Column(name = "to_status", nullable = false, length = 20)
+	private BookingStatus toStatus;
 
-    @Column(name = "changed_by")
-    private Long changedBy;
+	@Column(name = "changed_by")
+	private Long changedBy;
 
-    @Column(name = "changed_at", nullable = false, updatable = false)
-    private OffsetDateTime changedAt;
+	@Column(name = "changed_at", nullable = false, updatable = false)
+	private OffsetDateTime changedAt;
 
-    @Column(length = 200)
-    private String reason;
+	@Column(length = 200)
+	private String reason;
 
-    @PrePersist
-    void onCreate() {
-        if (changedAt == null) changedAt = OffsetDateTime.now();
-    }
+	@PrePersist
+	void onCreate() {
+		if (changedAt == null)
+			changedAt = OffsetDateTime.now();
+	}
 }

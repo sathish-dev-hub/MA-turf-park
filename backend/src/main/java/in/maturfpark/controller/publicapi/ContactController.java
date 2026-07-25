@@ -13,11 +13,11 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class ContactController {
 
-    private final ContactService contactService;
+	private final ContactService contactService;
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ContactInquiryResponse submit(@Valid @RequestBody ContactInquiryRequest request) {
-        return contactService.submit(request);
-    }
+	@PostMapping
+	@ResponseStatus(HttpStatus.CREATED)
+	public ContactInquiryResponse submit(@Valid @RequestBody ContactInquiryRequest request) {
+		return contactService.submit(request);
+	}
 }

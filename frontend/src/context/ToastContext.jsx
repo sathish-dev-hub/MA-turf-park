@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useState } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react'
 
 const ToastContext = createContext(null)
@@ -28,13 +28,12 @@ export function ToastProvider({ children }) {
     [dismiss],
   )
 
-  const api = {
-    toast,
-    success: (m, d) => toast(m, 'success', d),
-    error: (m, d) => toast(m, 'error', d),
-    info: (m, d) => toast(m, 'info', d),
-    dismiss,
-  }
+  // Stable API reference: consumers list `toast` in useCallback/useEffect deps,
+  // so a new object each render would trigger infinite re-fetch loops.
+  const success = useCallback((m, d) => toast(m, 'success', d), [toast])
+  const error = useCallback((m, d) => toast(m, 'error', d), [toast])
+  const info = useCallback((m, d) => toast(m, 'info', d), [toast])
+  const api = useMemo(() => ({ toast, success, error, info, dismiss }), [toast, success, error, info, dismiss])
 
   return (
     <ToastContext.Provider value={api}>

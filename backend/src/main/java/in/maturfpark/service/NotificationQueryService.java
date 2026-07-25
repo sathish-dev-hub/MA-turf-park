@@ -13,24 +13,17 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class NotificationQueryService {
 
-    private final NotificationLogRepository notificationLogRepository;
+	private final NotificationLogRepository notificationLogRepository;
 
-    @Transactional(readOnly = true)
-    public Page<NotificationLogResponse> list(Pageable pageable) {
-        return notificationLogRepository.findAllByOrderByCreatedAtDesc(pageable)
-                .map(this::toResponse);
-    }
+	@Transactional(readOnly = true)
+	public Page<NotificationLogResponse> list(Pageable pageable) {
+		return notificationLogRepository.findAllByOrderByCreatedAtDesc(pageable).map(this::toResponse);
+	}
 
-    private NotificationLogResponse toResponse(NotificationLog log) {
-        return NotificationLogResponse.builder()
-                .id(log.getId())
-                .bookingId(log.getBookingId())
-                .channel(log.getChannel().name())
-                .recipient(log.getRecipient())
-                .messageBody(log.getMessageBody())
-                .deliveryType(log.getDeliveryType().name())
-                .status(log.getStatus().name())
-                .createdAt(log.getCreatedAt())
-                .build();
-    }
+	private NotificationLogResponse toResponse(NotificationLog log) {
+		return NotificationLogResponse.builder().id(log.getId()).bookingId(log.getBookingId())
+				.channel(log.getChannel().name()).recipient(log.getRecipient()).messageBody(log.getMessageBody())
+				.deliveryType(log.getDeliveryType().name()).status(log.getStatus().name()).createdAt(log.getCreatedAt())
+				.build();
+	}
 }
