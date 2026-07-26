@@ -7,7 +7,7 @@ import {
   Trophy,
   CheckCircle2,
   AlertCircle,
-  MessageCircle,
+  CalendarCheck,
   ArrowRight,
   Check,
   X,
@@ -202,9 +202,8 @@ export default function Booking() {
         hours: res.hours,
         amount: res.totalAmount,
       }
-      setConfirmed({ booking, url: res.whatsappUrl })
-      toast.success(`Booking ${res.id} requested! Opening WhatsApp…`)
-      if (res.whatsappUrl) window.open(res.whatsappUrl, '_blank', 'noopener')
+      setConfirmed({ booking })
+      toast.success(`Booking ${res.id} requested! We'll confirm it shortly.`)
       // Refresh availability so the just-booked slot shows as taken.
       fetchAvailability(form.turfId, form.date).then(setAvailability).catch(() => {})
     } catch (err) {
@@ -439,8 +438,8 @@ export default function Booking() {
               disabled={submitting}
               className="btn-neon hidden w-full text-base disabled:opacity-60 sm:flex"
             >
-              <MessageCircle className="h-5 w-5" />
-              {submitting ? 'Submitting…' : 'Confirm & Send on WhatsApp'}
+              <CalendarCheck className="h-5 w-5" />
+              {submitting ? 'Submitting…' : 'Confirm Booking'}
             </button>
             <p className="text-xs text-center text-slate-500 dark:text-slate-400">
               No past dates · Max 7 days advance · One booking per slot
@@ -504,7 +503,7 @@ export default function Booking() {
               disabled={submitting}
               className="btn-neon flex-1 py-3.5 disabled:opacity-60"
             >
-              <MessageCircle className="h-5 w-5" />
+              <CalendarCheck className="h-5 w-5" />
               {submitting ? 'Submitting…' : 'Confirm Booking'}
             </button>
           </div>
@@ -527,7 +526,7 @@ export default function Booking() {
             <h3 className="font-display text-2xl font-bold">Booking Requested!</h3>
             <p className="mt-2 text-slate-500 dark:text-slate-400 text-sm">
               Booking <span className="font-semibold text-royal-600 dark:text-sky-accent">{confirmed.booking.id}</span> is
-              pending confirmation. We've opened WhatsApp with your details — send it to finalize.
+              pending confirmation. We'll review it and confirm shortly — track it in My Bookings.
             </p>
             <div className="mt-5 text-left glass rounded-2xl p-4 text-sm space-y-1">
               <p>
@@ -541,15 +540,7 @@ export default function Booking() {
               <p>₹{confirmed.booking.amount}</p>
             </div>
             <div className="mt-6 flex gap-3">
-              <a
-                href={confirmed.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-neon flex-1"
-              >
-                <MessageCircle className="h-4 w-4" /> WhatsApp
-              </a>
-              <Link to="/dashboard" className="btn-outline flex-1">
+              <Link to="/dashboard" className="btn-neon flex-1">
                 My Dashboard <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

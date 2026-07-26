@@ -23,6 +23,7 @@ const toDisplayBooking = (b) => ({
   hours: b.hours,
   status: pascal(b.status),
   amount: b.totalAmount,
+  rejectReason: b.rejectReason || null,
 })
 
 const normalizeStats = (s) =>
@@ -42,6 +43,7 @@ export function BookingProvider({ children }) {
   const [adminUser, setAdminUser] = useState(null)
 
   const [bookings, setBookings] = useState([])
+  const [bookingsPage, setBookingsPage] = useState({ page: 0, size: 0, totalElements: 0, totalPages: 0 })
   const [stats, setStats] = useState(null)
   const [adminLoading, setAdminLoading] = useState(false)
   const [adminError, setAdminError] = useState(null)
@@ -53,6 +55,7 @@ export function BookingProvider({ children }) {
     setAdminToken(null)
     setAdminUser(null)
     setBookings([])
+    setBookingsPage({ page: 0, size: 0, totalElements: 0, totalPages: 0 })
     setStats(null)
   }, [])
 
@@ -74,6 +77,12 @@ export function BookingProvider({ children }) {
           adminService.getStats(),
         ])
         setBookings((page?.content || []).map(toDisplayBooking))
+        setBookingsPage({
+          page: page?.page ?? 0,
+          size: page?.size ?? 0,
+          totalElements: page?.totalElements ?? 0,
+          totalPages: page?.totalPages ?? 0,
+        })
         setStats(normalizeStats(rawStats))
       } catch (err) {
         if (err instanceof ApiError && err.status === 401) {
@@ -87,9 +96,9 @@ export function BookingProvider({ children }) {
     [logout],
   )
 
-  const updateStatus = useCallback(async (id, displayStatus) => {
+  const updateStatus = useCallback(async (id, displayStatus, reason) => {
     const enumStatus = String(displayStatus).toUpperCase()
-    const updated = await adminService.updateBookingStatus(id, enumStatus)
+    const updated = await adminService.updateBookingStatus(id, enumStatus, reason || undefined)
     setBookings((prev) => prev.map((b) => (b.id === id ? toDisplayBooking(updated) : b)))
     return updated
   }, [])
@@ -117,6 +126,7 @@ export function BookingProvider({ children }) {
     logout,
     // admin data
     bookings,
+    bookingsPage,
     stats,
     adminLoading,
     adminError,

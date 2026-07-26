@@ -6,10 +6,11 @@ import in.maturfpark.dto.response.AdminUserResponse;
 import in.maturfpark.exception.ApiException;
 import in.maturfpark.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Map;
 
 /** Admin-facing customer management: listing and activation toggles. */
@@ -21,8 +22,8 @@ public class AdminUserService {
 	private final AuditService auditService;
 
 	@Transactional(readOnly = true)
-	public List<AdminUserResponse> listAll() {
-		return userRepository.findAllByOrderByCreatedAtDesc().stream().map(this::toResponse).toList();
+	public Page<AdminUserResponse> list(Pageable pageable) {
+		return userRepository.findAllByOrderByCreatedAtDesc(pageable).map(this::toResponse);
 	}
 
 	@Transactional

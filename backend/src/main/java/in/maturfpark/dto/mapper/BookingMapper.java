@@ -3,6 +3,7 @@ package in.maturfpark.dto.mapper;
 import in.maturfpark.domain.entity.Booking;
 import in.maturfpark.domain.entity.BookingStatusHistory;
 import in.maturfpark.domain.entity.Turf;
+import in.maturfpark.domain.enums.BookingStatus;
 import in.maturfpark.dto.response.AdminBookingResponse;
 import in.maturfpark.dto.response.BookingResponse;
 import in.maturfpark.dto.response.BookingStatusHistoryResponse;
@@ -31,6 +32,11 @@ public final class BookingMapper {
 	}
 
 	public static AdminBookingResponse toAdminResponse(Booking booking, Turf turf, List<BookingStatusHistory> history) {
+		return toAdminResponse(booking, turf, history, latestRejectReason(booking, history));
+	}
+
+	public static AdminBookingResponse toAdminResponse(Booking booking, Turf turf, List<BookingStatusHistory> history,
+			String rejectReason) {
 		List<BookingStatusHistoryResponse> historyResponses = history.stream().map(BookingMapper::toHistoryResponse)
 				.toList();
 		return AdminBookingResponse.builder().id(booking.getId()).bookingCode(booking.getBookingCode())
@@ -40,7 +46,22 @@ public final class BookingMapper {
 				.hours(booking.getDurationHours()).status(booking.getStatus().name())
 				.paymentStatus(booking.getPaymentStatus().name()).hourlyRate(booking.getHourlyRate())
 				.totalAmount(booking.getTotalAmount()).source(booking.getSource().name()).notes(booking.getNotes())
-				.createdAt(booking.getCreatedAt()).history(historyResponses).build();
+				.rejectReason(rejectReason).createdAt(booking.getCreatedAt()).history(historyResponses).build();
+	}
+
+	/** Latest rejection note for a rejected booking, else {@code null}. */
+	private static String latestRejectReason(Booking booking, List<BookingStatusHistory> history) {
+		if (booking.getStatus() != BookingStatus.REJECTED || history == null) {
+			return null;
+		}
+		String reason = null;
+		for (BookingStatusHistory h : history) {
+			if (h.getToStatus() == BookingStatus.REJECTED) {
+				// history is ordered ascending, so the last match is the most recent.
+				reason = h.getReason();
+			}
+		}
+		return reason;
 	}
 
 	private static BookingStatusHistoryResponse toHistoryResponse(BookingStatusHistory h) {

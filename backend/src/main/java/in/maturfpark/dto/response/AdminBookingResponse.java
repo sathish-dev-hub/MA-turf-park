@@ -10,6 +10,6 @@ import java.util.List;
 @Builder
 public record AdminBookingResponse(Long id, String bookingCode, String turfId, String turfName, String customerName,
 		String customerMobile, LocalDate date, String time, int hours, String status, String paymentStatus,
-		BigDecimal hourlyRate, BigDecimal totalAmount, String source, String notes, OffsetDateTime createdAt,
-		List<BookingStatusHistoryResponse> history) {
+		BigDecimal hourlyRate, BigDecimal totalAmount, String source, String notes, String rejectReason,
+		OffsetDateTime createdAt, List<BookingStatusHistoryResponse> history) {
 }

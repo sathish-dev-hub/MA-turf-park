@@ -37,6 +37,7 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -228,8 +229,26 @@ public class BookingService {
 		Specification<Booking> spec = buildSpec(turfId, status, query, dateFrom, dateTo);
 		Page<Booking> page = bookingRepository.findAll(spec, pageable);
 		Map<Long, Turf> turfCache = turfCacheFor(page.getContent());
+		Map<Long, String> rejectReasons = latestRejectReasons(page.getContent());
 
-		return page.map(b -> BookingMapper.toAdminResponse(b, turfCache.get(b.getTurfId()), List.of()));
+		return page.map(b -> BookingMapper.toAdminResponse(b, turfCache.get(b.getTurfId()), List.of(),
+				rejectReasons.get(b.getId())));
+	}
+
+	/** Batch-load the latest rejection reason for the rejected bookings on a page (avoids N+1). */
+	private Map<Long, String> latestRejectReasons(List<Booking> bookings) {
+		List<Long> rejectedIds = bookings.stream().filter(b -> b.getStatus() == BookingStatus.REJECTED)
+				.map(Booking::getId).toList();
+		if (rejectedIds.isEmpty()) {
+			return Map.of();
+		}
+		Map<Long, String> reasons = new HashMap<>();
+		for (BookingStatusHistory h : statusHistoryRepository
+				.findByBookingIdInAndToStatusOrderByChangedAtDesc(rejectedIds, BookingStatus.REJECTED)) {
+			// ordered newest-first, so the first entry per booking is the latest rejection.
+			reasons.putIfAbsent(h.getBookingId(), h.getReason());
+		}
+		return reasons;
 	}
 
 	private Map<Long, Turf> turfCacheFor(List<Booking> bookings) {

@@ -5,27 +5,40 @@ import { useToast } from '../../context/ToastContext.jsx'
 import { useAdminUI } from '../../components/admin/AdminLayout.jsx'
 import Table from '../../components/ui/Table.jsx'
 import Badge from '../../components/ui/Badge.jsx'
+import Pagination from '../../components/ui/Pagination.jsx'
 
 export default function Users() {
   const toast = useToast()
   const { refreshToken } = useAdminUI()
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState(0)
+  const [size, setSize] = useState(10)
+  const [pageInfo, setPageInfo] = useState({ totalElements: 0, totalPages: 0 })
 
+  // Server-side pagination: the backend returns a PagedResponse, so `users`
+  // holds only the requested page.
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      setUsers(await listUsers())
+      const res = await listUsers(page, size)
+      setUsers(res?.content || [])
+      setPageInfo({ totalElements: res?.totalElements ?? 0, totalPages: res?.totalPages ?? 0 })
     } catch (err) {
       toast.error(err?.message || 'Could not load users')
     } finally {
       setLoading(false)
     }
-  }, [toast])
+  }, [toast, page, size])
 
   useEffect(() => {
     load()
   }, [load, refreshToken])
+
+  const changeSize = (value) => {
+    setSize(value)
+    setPage(0)
+  }
 
   const toggle = async (u) => {
     try {
@@ -87,7 +100,15 @@ export default function Users() {
         <p className="text-sm text-slate-500 dark:text-slate-400">Registered customers. Deactivate to block sign-in.</p>
       </div>
       <div className="glass rounded-3xl p-6">
+        <h3 className="mb-4 font-semibold">All Users ({pageInfo.totalElements} total)</h3>
         <Table columns={columns} rows={loading ? [] : users} empty={loading ? 'Loading...' : 'No users yet.'} />
+        <Pagination
+          page={page}
+          size={size}
+          totalPages={pageInfo.totalPages}
+          onPageChange={setPage}
+          onSizeChange={changeSize}
+        />
       </div>
     </div>
   )
